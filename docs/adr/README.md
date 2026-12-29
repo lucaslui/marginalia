@@ -2,9 +2,15 @@
 
 Same compact format throughout: context, decision and consequence in one dense
 paragraph, no template boilerplate (see root `CLAUDE.md`). Each file's frontmatter
-carries its `status` (`Accepted` or `Superseded by NNNN`) and the `date` it was
-accepted — update both when a later decision replaces an earlier one, and add a
-one-line note to the superseded file pointing at the one that replaces it.
+carries a `status` and a `date`:
+
+- **`Proposed`** — drafted (by an agent or Lucas), not yet confirmed. The `date` is when
+  it was drafted. Architecture decisions are Lucas's call as tech lead (see root
+  `CLAUDE.md`'s "Roles") — a Proposed ADR isn't acted on as settled until he accepts it.
+- **`Accepted`** — confirmed, current. Update the `date` to the acceptance date when a
+  Proposed ADR is accepted.
+- **`Superseded by NNNN`** — replaced by a later decision. Add a one-line note to the
+  superseded file pointing at the one that replaces it.
 
 | # | Decision | Status | Date |
 |---|---|---|---|

@@ -39,9 +39,25 @@ context. This file is scoped to Marginalia itself.
 - **Every phase ships backend and frontend together** (see `docs/ROADMAP.md`) — no phase
   of pure backend work with the UI deferred to the end.
 
+## Roles
+
+**Lucas is the tech lead.** Product and architecture decisions — what belongs in
+`docs/spec/user-stories.md` or `docs/spec/out-of-scope.md`, what gets an ADR and whether
+to accept one, and what order `docs/ROADMAP.md` phases happen in — are upstream, his
+call. That means:
+
+- A new user story or a scope change isn't something an agent adds on its own judgment;
+  propose it and wait for Lucas to accept it into the spec.
+- A new ADR an agent drafts starts at **`status: Proposed`**, not `Accepted` — see
+  `docs/adr/README.md`. It becomes `Accepted` once Lucas confirms it, not automatically
+  once it's written.
+
+Everything downstream of an accepted story/ADR/phase — implementation, code review,
+testing — is the agents' job to carry out with as little hand-holding as that allows.
+
 ## Development workflow
 
-Three subagents in `.claude/agents/` carry out the work:
+Three subagents in `.claude/agents/` carry out the downstream work:
 
 - **`developer`** implements a task on its own branch off `main`, named `task/<short-slug>`,
   then opens a pull request to `main`.
@@ -51,7 +67,10 @@ Three subagents in `.claude/agents/` carry out the work:
   exercises the two testing seams, and — once a frontend exists — drives the running app
   through a real browser with the Playwright MCP tools to validate the task end to end.
 
-A task merges into `main` only once both `reviewer` and `tester` have approved it.
+A task merges into `main` only once both `reviewer` and `tester` have approved it. That
+gate covers correctness and convention compliance within already-accepted scope — it
+doesn't substitute for Lucas accepting a new story, ADR or phase ordering in the first
+place.
 
 ## Stack (see root `README.md` for the full picture)
 
