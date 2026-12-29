@@ -35,6 +35,22 @@ context. This file is scoped to Marginalia itself.
   fake models, and the HTTP API against real Postgres/Qdrant with a fake executor) —
   avoid testing internal structure directly when a seam test can cover the same
   behavior.
+- **Every phase ships backend and frontend together** (see `docs/ROADMAP.md`) — no phase
+  of pure backend work with the UI deferred to the end.
+
+## Development workflow
+
+Three subagents in `.claude/agents/` carry out the work:
+
+- **`developer`** implements a task on its own branch off `main`, named `task/<short-slug>`,
+  then opens a pull request to `main`.
+- **`reviewer`** reviews that pull request's diff against this file, `docs/adr/` and
+  `docs/GLOSSARY.md` — read-only, reports findings, never edits.
+- **`tester`** checks out the task branch locally, runs backend and frontend together,
+  exercises the two testing seams, and — once a frontend exists — drives the running app
+  through a real browser with the Playwright MCP tools to validate the task end to end.
+
+A task merges into `main` only once both `reviewer` and `tester` have approved it.
 
 ## Stack (see root `README.md` for the full picture)
 
