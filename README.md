@@ -7,9 +7,20 @@ research steps by analyzing coverage gaps across the ingested Papers. Vocabulary
 [docs/GLOSSARY.md](docs/GLOSSARY.md); decisions in [docs/adr](docs/adr); full spec in
 [docs/SPEC.md](docs/SPEC.md).
 
-> **Status: documentation phase.** This repository currently holds the project's spec,
-> glossary, architecture decisions and roadmap — no application code yet. See
+> **Status: Phase 0 — scaffolding.** Backend, frontend and infra are wired together end
+> to end (a health check rendered in the browser); no real feature yet. See
 > [docs/ROADMAP.md](docs/ROADMAP.md) for what's built and what's next.
+
+## Running locally
+
+```bash
+docker compose up -d                              # Postgres + Qdrant
+uv run --project backend marginalia api           # http://localhost:8000
+cd frontend && npm install && npm run dev          # http://localhost:5173
+```
+
+See [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md)
+for tests, lint and type-checking.
 
 ## The graph (planned)
 
@@ -44,7 +55,7 @@ role in v1 (see [ADR 0004](docs/adr/0004-human-in-the-loop-without-an-operator-r
 
 ```mermaid
 flowchart LR
-    FE[frontend<br/>Next.js] -- REST + SSE --> API[api<br/>FastAPI]
+    FE[frontend<br/>React + Vite] -- REST + SSE --> API[api<br/>FastAPI]
     API -- enqueue job, 202 --> PG[(Postgres<br/>queue, messages, confirmation gate,<br/>checkpointer and LangGraph store)]
     PG -- LISTEN + SKIP LOCKED --> WK[worker<br/>runs the graph]
     WK -- NOTIFY per Conversation --> PG
@@ -60,7 +71,7 @@ Postgres (see [docs/spec/decisions/queueing-and-streaming.md](docs/spec/decision
 
 ## Stack
 
-Backend: Python 3.12, FastAPI, LangGraph, `uv`. Frontend: Next.js, TypeScript. Data:
+Backend: Python 3.12, FastAPI, LangGraph, `uv`. Frontend: React, Vite, TypeScript. Data:
 Postgres, Qdrant. LLMs: OpenAI (generator, judge, Decision Engine) and Groq (worker),
 swappable per environment variable. Observability: Langfuse Cloud. All open source
 except pay-as-you-go LLM API usage — no required paid infrastructure.

@@ -1,12 +1,12 @@
 ---
 name: frontend-testing
-description: Use when validating Marginalia's Next.js frontend with the Playwright MCP tools — how to drive the real running app and what "done" looks like for a UI task before approving its pull request.
+description: Use when validating Marginalia's React + Vite frontend with the Playwright MCP tools — how to drive the real running app and what "done" looks like for a UI task before approving its pull request.
 ---
 
 # Frontend testing (Playwright MCP)
 
-Starting in Phase 1 of `docs/ROADMAP.md`, every phase ships a piece of UI — this is how
-you validate it before a task's pull request can merge.
+Every phase in `docs/ROADMAP.md`, starting with Phase 0's health check, ships a piece of
+UI — this is how you validate it before a task's pull request can merge.
 
 ## How to drive the app
 

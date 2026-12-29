@@ -34,6 +34,6 @@ tasks from Phase 1 onward touch both a backend seam and the frontend.
 - Check out the task's `task/<short-slug>` branch locally — don't test against a shared
   branch other tasks might also be touching.
 - Run backend and frontend together (`docker-compose` for Postgres/Qdrant, the FastAPI
-  dev server, the Next.js dev server).
+  dev server, the Vite dev server).
 - Report pass/fail clearly. A task's pull request only merges once you've approved its
   behavior this way and the `reviewer` agent has approved its code.
