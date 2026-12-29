@@ -1,0 +1,53 @@
+[project]
+name = "marginalia"
+version = "0.1.0"
+description = "Open-source, low-cost AI research assistant: hybrid RAG, memory, human-in-the-loop, guardrails, queue, streaming, observability and evals."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.141",
+    "uvicorn[standard]>=0.53",
+    "pydantic>=2.12",
+    "pydantic-settings>=2.15",
+    "psycopg[binary]>=3.3",
+    "qdrant-client>=1.19,<1.20",
+    "typer>=0.27",
+]
+
+[project.scripts]
+marginalia = "marginalia.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=9",
+    "pytest-asyncio>=1.4",
+    "httpx>=0.28",
+    "ruff>=0.16",
+    "mypy>=1.14",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["marginalia"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["marginalia"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = ["integration: needs a real Postgres and/or Qdrant (see docker-compose.yml)"]
+filterwarnings = ["ignore::DeprecationWarning"]

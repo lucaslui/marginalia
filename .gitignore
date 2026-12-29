@@ -7,10 +7,9 @@ __pycache__/
 .pytest_cache/
 uv.lock.bak
 
-# Node / Next.js
+# Node / Vite
 node_modules/
-.next/
-out/
+dist/
 
 # Env
 .env

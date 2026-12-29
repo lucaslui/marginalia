@@ -11,11 +11,11 @@ request, and merges only once the `reviewer` agent has approved the code and the
 frontend together, with Playwright driving the browser once there's a UI to drive.
 
 - [x] **Phase 0 — Scaffolding (this week)**
-  Project documentation (this file and its siblings), repository initialized. Next:
-  backend (`uv` + FastAPI) and frontend (Next.js) skeletons, `docker-compose.yml` for
-  Postgres + Qdrant, a single health-check endpoint rendered on a page end to end, CI
-  running lint/typecheck on every pull request. Goal: prove the stack wires together,
-  branch to branch, before any feature exists.
+  Project documentation, repository initialized. Backend (`uv` + FastAPI) and frontend
+  (React + Vite) skeletons, `docker-compose.yml` for Postgres + Qdrant, a single
+  health-check endpoint (real Postgres/Qdrant connectivity) rendered on a page end to
+  end, CI running lint/typecheck on every pull request. Proves the stack wires together
+  before any feature exists.
 
 - [ ] **Phase 1 — Knowledge Bases and ingestion**
   Backend: CRUD for Knowledge Bases. PDF upload with the copyright confirmation checkbox

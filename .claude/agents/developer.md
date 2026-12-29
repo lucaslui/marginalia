@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Implements Marginalia features and fixes — writes backend (graph, rag, ingestion, memory, guardrails, router, actions, queue, api, observability, evals modules) or frontend (Next.js) code for a concrete, scoped task tied to a roadmap phase or user story. Use when there is a specific implementation task ready to be coded, not for open-ended exploration or architectural decisions that still need an ADR.
+description: Implements Marginalia features and fixes — writes backend (graph, rag, ingestion, memory, guardrails, router, actions, queue, api, observability, evals modules) or frontend (React + Vite) code for a concrete, scoped task tied to a roadmap phase or user story. Use when there is a specific implementation task ready to be coded, not for open-ended exploration or architectural decisions that still need an ADR.
 tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 ---
 

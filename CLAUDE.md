@@ -20,7 +20,8 @@ context. This file is scoped to Marginalia itself.
   rag, ingestion, memory, guardrails, router, actions, queue, api, observability, evals),
   each with its own short README once code exists, mirroring how `docs/spec/decisions/`
   is organized, one file per concept. The graph module may import from the others; the
-  others never import from the graph.
+  others never import from the graph. `backend/marginalia/core/` is the one exception:
+  cross-cutting infrastructure (settings) that doesn't belong to any single concept.
 - **No invented scope.** Every feature should trace back to a user story in
   `docs/spec/user-stories.md` or a roadmap phase in `docs/ROADMAP.md` — this is a
   portfolio project with a deliberately bounded v1, not an open-ended one.
@@ -74,10 +75,12 @@ place.
 
 ## Stack (see root `README.md` for the full picture)
 
-Backend: Python 3.12, `uv`, FastAPI, LangGraph. Frontend: Next.js, TypeScript. Postgres
-+ Qdrant via Docker Compose locally. OpenAI + Groq for LLMs, Langfuse Cloud for traces.
+Backend: Python 3.12, `uv`, FastAPI, LangGraph. Frontend: React, Vite, TypeScript.
+Postgres + Qdrant via Docker Compose locally. OpenAI + Groq for LLMs, Langfuse Cloud for
+traces.
 
 ## Current status
 
-Documentation phase only (Phase 0 in `docs/ROADMAP.md`) — no application code yet. Next
-step is the backend/frontend skeleton and `docker-compose.yml` described there.
+Phase 0 in `docs/ROADMAP.md`: backend, frontend and infra wired end to end (a health
+check rendered in the browser) — no real feature yet. Next step is Phase 1 (Knowledge
+Bases and ingestion).
