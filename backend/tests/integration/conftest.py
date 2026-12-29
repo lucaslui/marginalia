@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from alembic.config import Config
+from qdrant_client import QdrantClient
 from sqlalchemy import text
 
 from alembic import command
@@ -25,8 +26,19 @@ def _migrated_schema() -> None:
 @pytest.fixture(autouse=True)
 async def _clean_knowledge_bases() -> None:
     """Keeps each test isolated without needing a shared transaction across the HTTP
-    calls a test makes."""
+    calls a test makes. `CASCADE` also truncates `papers`, which references
+    `knowledge_bases`."""
     engine = create_engine(Settings().database_url)
     async with engine.begin() as conn:
         await conn.execute(text("TRUNCATE TABLE knowledge_bases CASCADE"))
     await engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def _clean_qdrant_collections() -> None:
+    """Drops every Qdrant collection a test created — Paper ingestion creates one named
+    `kb_{knowledge_base_id}` per Knowledge Base (see `marginalia.rag.collection`)."""
+    client = QdrantClient(url=Settings().qdrant_url)
+    for collection in client.get_collections().collections:
+        client.delete_collection(collection.name)
+    client.close()
