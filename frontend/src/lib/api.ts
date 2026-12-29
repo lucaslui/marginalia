@@ -30,3 +30,48 @@ export async function getHealth(): Promise<Health> {
   if (body === null) throw new ApiError(response.status, `Error ${response.status}`)
   return body as Health
 }
+
+export type KnowledgeBase = {
+  id: string
+  name: string
+  created_at: string
+}
+
+// Shared by every Knowledge Base call below: parses the JSON body, and turns a non-2xx
+// status into an ApiError carrying the API's `detail` message when there is one.
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${BASE}${path}`, {
+    ...init,
+    headers: { Accept: 'application/json', ...init?.headers },
+  })
+  if (response.status === 204) {
+    if (!response.ok) throw new ApiError(response.status, `Error ${response.status}`)
+    return undefined as T
+  }
+  const body = await response.json().catch(() => null)
+  if (!response.ok) {
+    const detail = body && typeof body.detail === 'string' ? body.detail : `Error ${response.status}`
+    throw new ApiError(response.status, detail)
+  }
+  return body as T
+}
+
+export function listKnowledgeBases(): Promise<KnowledgeBase[]> {
+  return request('/knowledge-bases')
+}
+
+export function createKnowledgeBase(name: string): Promise<KnowledgeBase> {
+  return request('/knowledge-bases', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  })
+}
+
+export function getKnowledgeBase(id: string): Promise<KnowledgeBase> {
+  return request(`/knowledge-bases/${id}`)
+}
+
+export function deleteKnowledgeBase(id: string): Promise<void> {
+  return request(`/knowledge-bases/${id}`, { method: 'DELETE' })
+}

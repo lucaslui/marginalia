@@ -5,7 +5,8 @@ to the real environment and tests can wire it to whatever they want.
 process is up — that's what proves the Phase 0 stack is wired together end to end.
 """
 
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 
 import psycopg
 from fastapi import FastAPI
@@ -13,13 +14,23 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from qdrant_client import QdrantClient
 
+from marginalia.api.knowledge_bases import create_router as create_knowledge_bases_router
+from marginalia.core.db import create_engine, create_session_factory
 from marginalia.core.settings import Settings
 
 HealthCheck = Callable[[], bool]
 
 
 def create_app(settings: Settings) -> FastAPI:
-    app = FastAPI(title="Marginalia", version="0.1.0")
+    engine = create_engine(settings.database_url)
+    session_factory = create_session_factory(engine)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        await engine.dispose()
+
+    app = FastAPI(title="Marginalia", version="0.1.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.origins_allowed,
@@ -38,6 +49,8 @@ def create_app(settings: Settings) -> FastAPI:
             {"status": "ok" if ok else "degraded", "postgres": postgres_ok, "qdrant": qdrant_ok},
             status_code=200 if ok else 503,
         )
+
+    app.include_router(create_knowledge_bases_router(session_factory))
 
     return app
 

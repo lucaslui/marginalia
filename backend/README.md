@@ -11,6 +11,7 @@ From this directory:
 
 ```bash
 uv sync
+uv run alembic upgrade head     # applies pending migrations (needs Postgres up)
 uv run marginalia api          # http://localhost:8000, needs Postgres + Qdrant (see root docker-compose.yml)
 uv run pytest                  # -m "not integration" skips the Postgres/Qdrant-backed tests
 uv run ruff check .
@@ -18,6 +19,16 @@ uv run ruff format --check .
 uv run mypy marginalia
 ```
 
-`.env` is read from wherever `uv run marginalia ...` is invoked from — run it from the
-repository root (`uv run --project backend marginalia api`) so it picks up the root
-`.env` alongside `docker-compose.yml`.
+`.env` is read from wherever `uv run marginalia ...`/`uv run alembic ...` is invoked
+from — run them from the repository root (e.g.
+`uv run --project backend alembic -c backend/alembic.ini upgrade head`) so they pick up
+the root `.env` alongside `docker-compose.yml`.
+
+## Schema migrations
+
+SQLAlchemy 2.0 (async) + Alembic — see
+[ADR 0005](../docs/adr/0005-sqlalchemy-and-alembic-for-persistence-and-migrations.md).
+Models live next to the domain concept they belong to (e.g.
+`marginalia/ingestion/models.py`); `alembic/env.py` points `target_metadata` at each
+model module so `alembic revision --autogenerate` can diff the schema. Revisions live in
+`alembic/versions/`.
