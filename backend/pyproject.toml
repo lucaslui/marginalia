@@ -10,7 +10,9 @@ dependencies = [
     "uvicorn[standard]>=0.53",
     "pydantic>=2.12",
     "pydantic-settings>=2.15",
-    "psycopg[binary,pool]>=3.3",
+    "psycopg[binary]>=3.3",
+    "sqlalchemy[asyncio]>=2.0",
+    "alembic>=1.13",
     "qdrant-client>=1.19,<1.20",
     "typer>=0.27",
 ]
@@ -37,6 +39,9 @@ packages = ["marginalia"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Alembic's own revision template doesn't follow our style, and every future revision
+# would otherwise need a manual lint fix just to match it.
+extend-exclude = ["alembic/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

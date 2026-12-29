@@ -7,8 +7,10 @@ organized by domain concept (graph, rag, ingestion, memory, guardrails, router, 
 queue, api, observability, evals) — the same breakdown this spec's own
 [decisions/](.) directory mirrors. Domain identifiers in English throughout, for
 international reach, since this is a public portfolio project. Docker Compose for local
-Postgres + Qdrant. No ORM: plain psycopg (pooled via `psycopg_pool` for the API and,
-later, the worker) against raw SQL. Schema migrations: a proposal
-([ADR 0005](../../adr/0005-hand-rolled-sql-migrations-instead-of-alembic.md), pending
-Lucas's acceptance) applies `backend/migrations/*.sql` files in order with a hand-rolled
-runner tracking applied filenames in a `migrations` table, instead of Alembic.
+Postgres + Qdrant. Persistence and schema migrations: a proposal
+([ADR 0005](../../adr/0005-sqlalchemy-and-alembic-for-persistence-and-migrations.md),
+pending Lucas's acceptance) uses SQLAlchemy 2.0's async ORM (declarative models under
+each domain concept) backed by Alembic for migrations, still on the `psycopg` (3.x)
+driver via SQLAlchemy's async-capable `postgresql+psycopg` dialect. The `/health`
+endpoint's Postgres check is the one exception, staying on raw psycopg as a lightweight
+liveness probe orthogonal to the ORM/migration layer.

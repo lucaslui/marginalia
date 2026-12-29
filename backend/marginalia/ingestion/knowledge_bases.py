@@ -1,16 +1,19 @@
-"""Knowledge Base persistence (see `docs/GLOSSARY.md` and user stories 1/6). Plain
-psycopg, no ORM (see `docs/spec/decisions/repository-and-operation.md`) — each function
-takes an already-open connection; the API layer gets one from the pool and returns it.
+"""Knowledge Base persistence (see `docs/GLOSSARY.md` and user stories 1/6). SQLAlchemy
+2.0 async ORM (see `docs/spec/decisions/repository-and-operation.md`) — each function
+takes an already-open `AsyncSession`; the API layer gets one from the session factory
+and commits/closes it.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
 from uuid import UUID
 
-import psycopg
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from marginalia.ingestion.models import KnowledgeBase as KnowledgeBaseModel
 
 
 @dataclass(frozen=True)
@@ -20,34 +23,33 @@ class KnowledgeBase:
     created_at: datetime
 
 
-def create(conn: psycopg.Connection[dict[str, Any]], *, name: str) -> KnowledgeBase:
-    row = conn.execute(
-        "INSERT INTO knowledge_bases (name) VALUES (%s) RETURNING id, name, created_at",
-        (name,),
-    ).fetchone()
-    assert row is not None
-    return _from_row(row)
+async def create(session: AsyncSession, *, name: str) -> KnowledgeBase:
+    model = KnowledgeBaseModel(name=name)
+    session.add(model)
+    await session.flush()
+    await session.refresh(model)
+    return _from_model(model)
 
 
-def list_all(conn: psycopg.Connection[dict[str, Any]]) -> list[KnowledgeBase]:
-    rows = conn.execute(
-        "SELECT id, name, created_at FROM knowledge_bases ORDER BY created_at DESC"
-    ).fetchall()
-    return [_from_row(row) for row in rows]
+async def list_all(session: AsyncSession) -> list[KnowledgeBase]:
+    result = await session.execute(
+        select(KnowledgeBaseModel).order_by(KnowledgeBaseModel.created_at.desc())
+    )
+    return [_from_model(model) for model in result.scalars()]
 
 
-def get(conn: psycopg.Connection[dict[str, Any]], knowledge_base_id: UUID) -> KnowledgeBase | None:
-    row = conn.execute(
-        "SELECT id, name, created_at FROM knowledge_bases WHERE id = %s",
-        (knowledge_base_id,),
-    ).fetchone()
-    return _from_row(row) if row is not None else None
+async def get(session: AsyncSession, knowledge_base_id: UUID) -> KnowledgeBase | None:
+    model = await session.get(KnowledgeBaseModel, knowledge_base_id)
+    return _from_model(model) if model is not None else None
 
 
-def delete(conn: psycopg.Connection[dict[str, Any]], knowledge_base_id: UUID) -> bool:
-    cursor = conn.execute("DELETE FROM knowledge_bases WHERE id = %s", (knowledge_base_id,))
-    return cursor.rowcount > 0
+async def delete(session: AsyncSession, knowledge_base_id: UUID) -> bool:
+    model = await session.get(KnowledgeBaseModel, knowledge_base_id)
+    if model is None:
+        return False
+    await session.delete(model)
+    return True
 
 
-def _from_row(row: dict[str, Any]) -> KnowledgeBase:
-    return KnowledgeBase(id=row["id"], name=row["name"], created_at=row["created_at"])
+def _from_model(model: KnowledgeBaseModel) -> KnowledgeBase:
+    return KnowledgeBase(id=model.id, name=model.name, created_at=model.created_at)

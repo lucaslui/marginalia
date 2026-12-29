@@ -1,5 +1,6 @@
 """Knowledge Base CRUD (`docs/spec/user-stories.md` #1 and #6). No domain logic here —
-each route opens a connection from the pool and delegates to `marginalia.ingestion`.
+each route opens a session from the session factory and delegates to
+`marginalia.ingestion`.
 """
 
 from __future__ import annotations
@@ -8,10 +9,9 @@ from datetime import datetime
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
-from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from marginalia.core.db import DictRowConnection
 from marginalia.ingestion import knowledge_bases as repository
 
 
@@ -33,33 +33,35 @@ class KnowledgeBaseResponse(BaseModel):
         )
 
 
-def create_router(pool: ConnectionPool[DictRowConnection]) -> APIRouter:
+def create_router(session_factory: async_sessionmaker[AsyncSession]) -> APIRouter:
     router = APIRouter(prefix="/knowledge-bases", tags=["knowledge-bases"])
 
     @router.post("", status_code=201)
-    def create_knowledge_base(body: KnowledgeBaseCreate) -> KnowledgeBaseResponse:
-        with pool.connection() as conn:
-            knowledge_base = repository.create(conn, name=body.name)
+    async def create_knowledge_base(body: KnowledgeBaseCreate) -> KnowledgeBaseResponse:
+        async with session_factory() as session:
+            knowledge_base = await repository.create(session, name=body.name)
+            await session.commit()
         return KnowledgeBaseResponse.from_domain(knowledge_base)
 
     @router.get("")
-    def list_knowledge_bases() -> list[KnowledgeBaseResponse]:
-        with pool.connection() as conn:
-            knowledge_bases = repository.list_all(conn)
+    async def list_knowledge_bases() -> list[KnowledgeBaseResponse]:
+        async with session_factory() as session:
+            knowledge_bases = await repository.list_all(session)
         return [KnowledgeBaseResponse.from_domain(kb) for kb in knowledge_bases]
 
     @router.get("/{knowledge_base_id}")
-    def get_knowledge_base(knowledge_base_id: UUID) -> KnowledgeBaseResponse:
-        with pool.connection() as conn:
-            knowledge_base = repository.get(conn, knowledge_base_id)
+    async def get_knowledge_base(knowledge_base_id: UUID) -> KnowledgeBaseResponse:
+        async with session_factory() as session:
+            knowledge_base = await repository.get(session, knowledge_base_id)
         if knowledge_base is None:
             raise HTTPException(status_code=404, detail="Knowledge Base not found")
         return KnowledgeBaseResponse.from_domain(knowledge_base)
 
     @router.delete("/{knowledge_base_id}", status_code=204)
-    def delete_knowledge_base(knowledge_base_id: UUID) -> None:
-        with pool.connection() as conn:
-            deleted = repository.delete(conn, knowledge_base_id)
+    async def delete_knowledge_base(knowledge_base_id: UUID) -> None:
+        async with session_factory() as session:
+            deleted = await repository.delete(session, knowledge_base_id)
+            await session.commit()
         if not deleted:
             raise HTTPException(status_code=404, detail="Knowledge Base not found")
 

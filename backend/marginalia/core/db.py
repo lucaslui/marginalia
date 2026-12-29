@@ -1,39 +1,31 @@
-"""Postgres connections, opened the same way everywhere.
-
-`DictRowConnection` is a `psycopg.Connection` that returns rows as dicts by default, so
-nothing calling it has to remember to pass `row_factory=dict_row` itself. `create_pool`
-is what long-running processes (the API, later the worker) use: connections are reused
-and swapped out automatically if one drops, come back in autocommit with no prepared
-statements — callers that need atomicity open `conn.transaction()` explicitly. `connect`
-is a single non-pooled connection, for one-off scripts like the migration runner.
+"""SQLAlchemy async engine and session factory — the one place `DATABASE_URL` turns
+into a connection (see ADR 0005 and `docs/spec/decisions/repository-and-operation.md`).
+Alembic's `env.py` reuses `async_database_url` so migrations connect the same way the
+app does. The driver stays `psycopg` (3.x), which SQLAlchemy's `postgresql+psycopg`
+dialect can run in async mode directly — no separate async driver dependency needed.
 """
 
-from typing import Any
-
-import psycopg
-from psycopg.rows import dict_row
-from psycopg_pool import ConnectionPool
-
-
-class DictRowConnection(psycopg.Connection[dict[str, Any]]):
-    @classmethod
-    def connect(cls, conninfo: str = "", **kwargs: Any) -> "DictRowConnection":
-        kwargs.setdefault("row_factory", dict_row)
-        return super().connect(conninfo, **kwargs)
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 
 
-def connect(conn_string: str, *, autocommit: bool = False) -> DictRowConnection:
-    return DictRowConnection.connect(conn_string, autocommit=autocommit)
+def async_database_url(database_url: str) -> str:
+    """`DATABASE_URL` is a plain `postgresql://` URL, also used by the sync `/health`
+    check (plain psycopg) and, unmodified, by `.env.example` — this is the only place
+    it gets the `+psycopg` suffix SQLAlchemy's async engine needs to pick the
+    async-capable driver."""
+    if database_url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + database_url.removeprefix("postgresql://")
+    return database_url
 
 
-def create_pool(conn_string: str, *, max_size: int = 10) -> ConnectionPool[DictRowConnection]:
-    """Pool opened and ready to use. Close with `pool.close()` (or use as a `with`)."""
-    return ConnectionPool(
-        conn_string,
-        connection_class=DictRowConnection,
-        kwargs={"autocommit": True, "prepare_threshold": 0},
-        min_size=1,
-        max_size=max_size,
-        check=ConnectionPool.check_connection,
-        open=True,
-    )
+def create_engine(database_url: str) -> AsyncEngine:
+    return create_async_engine(async_database_url(database_url))
+
+
+def create_session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
+    return async_sessionmaker(engine, expire_on_commit=False)
