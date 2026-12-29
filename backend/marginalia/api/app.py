@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from qdrant_client import QdrantClient
 
 from marginalia.api.knowledge_bases import create_router as create_knowledge_bases_router
+from marginalia.api.papers import create_router as create_papers_router
 from marginalia.core.db import create_engine, create_session_factory
 from marginalia.core.settings import Settings
 
@@ -24,11 +25,13 @@ HealthCheck = Callable[[], bool]
 def create_app(settings: Settings) -> FastAPI:
     engine = create_engine(settings.database_url)
     session_factory = create_session_factory(engine)
+    qdrant_client = QdrantClient(url=settings.qdrant_url)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
         await engine.dispose()
+        qdrant_client.close()
 
     app = FastAPI(title="Marginalia", version="0.1.0", lifespan=lifespan)
     app.add_middleware(
@@ -51,6 +54,7 @@ def create_app(settings: Settings) -> FastAPI:
         )
 
     app.include_router(create_knowledge_bases_router(session_factory))
+    app.include_router(create_papers_router(session_factory, qdrant_client))
 
     return app
 
