@@ -46,7 +46,7 @@ asks the Researcher for more context or more Papers, instead of guessing. The eq
 of "opening a ticket" in a support-bot context, but there is no human on the other end:
 it is a dead end that asks the Researcher to act (upload more material, rephrase).
 _Avoid_: Ticket, escalation (no human agent exists to escalate to in v1 — see
-`adr/0004-human-in-the-loop-sem-papel-de-atendente.md`).
+`adr/0004-human-in-the-loop-without-an-operator-role.md`).
 
 ## Model roles
 
@@ -102,9 +102,8 @@ citation) before it reaches the Researcher.
 **Confirmation Gate**
 Pauses the graph before a critical Action (`generate_literature_review` when it would
 be costly/long-running, or deleting a Knowledge Base) and waits for the Researcher's
-explicit confirmation before resuming — the human-in-the-loop checkpoint. Unlike the
-reference architecture this is modeled on, there is no separate human operator: the
-Researcher approves their own critical actions.
+explicit confirmation before resuming — the human-in-the-loop checkpoint. There is no
+separate human operator: the Researcher approves their own critical actions.
 _Avoid_: Approval (implies someone else approves), interrupt/checkpoint (the internal
 mechanism, not the user-facing concept).
 

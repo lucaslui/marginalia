@@ -56,8 +56,7 @@ flowchart LR
 ```
 
 No Redis or dedicated broker: the queue, idempotency and the SSE stream live in
-Postgres, same pattern as the architecture this project is modeled on (see
-[docs/SPEC.md](docs/SPEC.md#queueing-and-streaming)).
+Postgres (see [docs/SPEC.md](docs/SPEC.md#queueing-and-streaming)).
 
 ## Stack
 

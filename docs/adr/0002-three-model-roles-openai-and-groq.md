@@ -8,7 +8,7 @@ free/cheap open-weights model on Groq, since these are mechanical subtasks that 
 need the generator's quality and run far more often per Conversation. The judge (eval
 scoring only, never on production traffic) uses a higher-capability OpenAI model, since
 judging quality benefits from more capability and runs rarely. All three roles are
-resolved through one model factory, swappable per environment variable (same pattern as
-the reference architecture), so a Researcher without a Groq account can point the worker
-role at OpenAI instead without touching any code that calls it. This keeps infrastructure
+resolved through one model factory, swappable per environment variable, so a Researcher
+without a Groq account can point the worker role at OpenAI instead without touching any
+code that calls it. This keeps infrastructure
 to two providers (OpenAI, Groq) instead of introducing a third just for the worker role.

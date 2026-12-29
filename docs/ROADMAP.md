@@ -1,9 +1,8 @@
 # Roadmap
 
 This is a multi-week build, not a single sprint. Phases are ordered so that each one
-produces something runnable end-to-end before the next one adds depth — the same
-principle the reference architecture follows: ship the thinnest full vertical slice
-first, then thicken it.
+produces something runnable end-to-end before the next one adds depth: ship the
+thinnest full vertical slice first, then thicken it.
 
 - [x] **Phase 0 — Scaffolding (this week)**
   Project documentation (this file and its siblings), repository initialized. Next:
@@ -44,8 +43,7 @@ first, then thicken it.
 
 - [ ] **Phase 6 — Frontend and deploy**
   Full Next.js UI: Knowledge Base manager, chat with streaming and step indicators,
-  Review viewer, Confirmation Gate UI. Containerized deploy docs (equivalent of the
-  reference's Railway guide, provider TBD).
+  Review viewer, Confirmation Gate UI. Containerized deploy docs (provider TBD).
 
 ## Where each roadmap phase comes from
 

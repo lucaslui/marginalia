@@ -130,8 +130,8 @@ chunks, generator writes the final suggestions).
 The Confirmation Gate pauses the graph via LangGraph's interrupt/resume before a
 Literature Review generation or a Knowledge-Base deletion, and resumes once the
 Researcher confirms via the API — there is no separate approver; the Researcher
-confirms their own critical actions. This keeps the interrupt/resume mechanism from the
-reference architecture without inventing an operator role the product doesn't have.
+confirms their own critical actions. This keeps a real interrupt/resume checkpoint
+without inventing an operator role the product doesn't have.
 
 ### Ingestion and copyright (see `adr/0003`, `docs/TERMS.md`)
 
@@ -152,9 +152,9 @@ chunking. Each chunk carries Paper id, title and section as payload for citation
 
 ### Queueing and streaming
 
-Same pattern as the reference architecture: Postgres-backed queue (no Redis), a worker
-process consuming jobs, SSE for streaming tokens/tool-calls/step-events back to the
-Researcher, idempotent on a client-generated message id.
+Postgres-backed queue (no Redis), a worker process consuming jobs, SSE for streaming
+tokens/tool-calls/step-events back to the Researcher, idempotent on a client-generated
+message id.
 
 ### Observability
 
@@ -163,22 +163,22 @@ spans with their structured output as metadata.
 
 ### Evals
 
-Three golden datasets, same shape as the reference: RAG (question, expected Paper,
-reference answer), agent (message, expected intent/Action/outcome), judge calibration
+Three golden datasets: RAG (question, expected Paper, reference answer), agent
+(message, expected intent/Action/outcome), judge calibration
 (human-labeled Review or answer quality). Recall@k/MRR for RAG; intent/Action/outcome
 match plus judge verdict for the agent; TPR/TNR/confusion matrix for calibration.
 
 ### Repository and operation
 
 Monorepo for this project (backend Python/uv/FastAPI, frontend Next.js/TypeScript),
-organized by domain concept like the reference architecture (graph, rag, ingestion,
-memory, guardrails, router, actions, queue, api, observability, evals). Domain
-identifiers in English throughout (see Decisions in the root `CLAUDE.md` for why this
-differs from the reference it's modeled on). Docker Compose for local Postgres + Qdrant.
+organized by domain concept (graph, rag, ingestion, memory, guardrails, router, actions,
+queue, api, observability, evals). Domain identifiers in English throughout, for
+international reach, since this is a public portfolio project. Docker Compose for local
+Postgres + Qdrant.
 
 ## Testing Decisions
 
-Same two seams as the reference architecture: (1) the compiled graph invoked with fake
+Two seams: (1) the compiled graph invoked with fake
 models and a fake Decision Engine returning fixed structured outputs, over an in-memory
 checkpointer/store — exercises routing, guardrails, the confirmation gate and
 interrupt/resume without spending a token; (2) the HTTP API against real Postgres and
@@ -186,7 +186,7 @@ Qdrant (via docker-compose) with the graph replaced by a fake executor emitting 
 events — exercises the queue, idempotency, SSE and the confirmation-gate API contract.
 Unit tests below that only where isolated logic deserves it (chunkers, the
 structured-output-to-filter translation, guardrail/gate thresholds). CI runs without any
-paid API key, same as the reference.
+paid API key.
 
 ## Out of Scope (v1)
 

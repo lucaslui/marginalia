@@ -1,8 +1,8 @@
 # PDF ingestion with an explicit copyright confirmation, not a silent assumption
 
-The reference architecture seeds its knowledge base from documents the team itself wrote
-and owns, so it never has to consider where the content legally came from. Marginalia's
-whole premise is the opposite: Researchers upload papers they did not write, so the
+A knowledge base seeded only from documents a team itself wrote and owns never has to
+consider where the content legally came from. Marginalia's whole premise is the
+opposite: Researchers upload papers they did not write, so the
 question of who may process what has to be answered explicitly, per upload, not assumed
 away. The decision is to require an explicit confirmation checkbox at upload time
 ("I have the right to process this document"), recorded with a timestamp, before

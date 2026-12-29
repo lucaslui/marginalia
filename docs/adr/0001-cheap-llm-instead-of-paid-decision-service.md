@@ -1,10 +1,11 @@
 # Cheap LLM with structured output instead of a paid decision service
 
-The reference architecture this project is modeled on uses a paid third-party service
-for all fast, calibrated decisions (guardrails, routing, the approval gate) so that the
-LLM never has to "decide," only "write." That separation is worth keeping, but the paid
-service is not, since this project's explicit goal is low cost and no required paid
-infrastructure beyond pay-as-you-go LLM usage. The Decision Engine is instead a
+A dedicated third-party classification service for all fast, calibrated decisions
+(guardrails, routing, the approval gate) would keep the LLM from ever having to
+"decide," only "write" — but that's a paid service this project's explicit goal of low
+cost and no required paid infrastructure can't justify. The separation between deciding
+and writing is still worth keeping; the paid service isn't. The Decision Engine is
+instead a
 structured-output call (Pydantic schema, forced JSON) on the same cheap generator-tier
 model already used elsewhere, answering narrow typed questions (yes/no, multiple choice)
 rather than writing prose. This is slower and less calibrated than a dedicated
