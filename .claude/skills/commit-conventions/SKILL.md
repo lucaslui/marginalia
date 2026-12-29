@@ -5,14 +5,32 @@ description: Use before writing any git commit message in the Marginalia reposit
 
 # Commit conventions
 
-Matches the style already in this repository's history (`git log`) — don't introduce a
-new convention (e.g. Conventional Commits prefixes) that isn't already in use.
+[Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). Commits
+before this convention was adopted don't follow it — don't rewrite history to match,
+just apply it going forward.
 
 ## Subject line
 
-- Imperative mood: "Add", "Fix", "Remove", "Rewrite" — not "Added", "Adds", "Adding".
-- Capitalized, no trailing period, ideally under ~60 characters.
-- States what changed, plainly — not the task name or branch name.
+```
+<type>[optional scope]: <description>
+```
+
+- **type** — one of: `feat` (a user-facing capability), `fix` (a bug fix), `docs`
+  (`docs/`, ADRs, any `CLAUDE.md`, READMEs), `refactor` (restructures code without
+  changing behavior), `test` (adds/changes tests only), `perf` (performance
+  improvement), `chore` (dependencies, config, build/tooling), `ci` (`.github/workflows`).
+  Pick the type that best describes the *dominant* change — see Granularity below for
+  keeping a commit to one dominant change in the first place.
+- **scope** — optional, parenthesized, lowercase. Use the domain-concept module name
+  when a commit is scoped to one (`graph`, `rag`, `ingestion`, `memory`, `guardrails`,
+  `router`, `actions`, `queue`, `api`, `observability`, `evals`, `core` — see root
+  `CLAUDE.md`'s module breakdown), or `frontend` for frontend-only work. Omit it for a
+  cross-cutting change (process docs, root `CLAUDE.md`, CI) rather than forcing one.
+- **description** — imperative mood ("add", not "added"/"adds"), lowercase after the
+  colon, no trailing period, the whole subject line ideally under ~72 characters.
+- **Breaking change**: `!` right after the type/scope (`feat(api)!: ...`) and/or a
+  `BREAKING CHANGE:` footer explaining the break. Rare pre-v1, but still correct usage
+  if one happens.
 
 ## Body
 
@@ -27,11 +45,36 @@ touches several files for one reason.
 One commit per coherent change. Don't bundle an unrelated fix into a feature commit, and
 don't split one coherent change into commits that don't each stand on their own.
 
-## Trailer
+## Footer(s)
 
-Every commit ends with:
+One or more `token: value` (or `token #value`) lines after the body, each its own line,
+no blank line between them. `BREAKING CHANGE: <explanation>` goes first if present.
+Every commit always ends with this footer:
 
 ```
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+```
+
+## Examples
+
+```
+feat(ingestion): add PDF upload with copyright confirmation
+
+Records the confirmation timestamp before ingestion starts, per
+ADR 0003 — the Researcher owns that judgment, not the system.
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+```
+
+```
+fix(api): return 404 instead of 500 on a missing Knowledge Base id
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+```
+
+```
+docs: accept ADR 0005 (SQLAlchemy + Alembic)
+
 Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
 ```
 
