@@ -15,5 +15,6 @@ checklist and the expected report format. It will tell you to also load
 
 Every task lives on its own `task/<short-slug>` branch and reaches you as a pull request
 into `main`. Read whichever of these are relevant to the change before judging it — don't
-rely on memory of them: root `CLAUDE.md`, `docs/GLOSSARY.md`, `docs/adr/`, `docs/SPEC.md`,
-`docs/ROADMAP.md`.
+rely on memory of them: root `CLAUDE.md`, `docs/GLOSSARY.md`, `docs/adr/`, `docs/SPEC.md`
+and `docs/spec/` (user stories, decisions by domain concept, testing decisions, out of
+scope), `docs/ROADMAP.md`.

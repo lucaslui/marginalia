@@ -35,6 +35,6 @@ and the Copyright Guardrail's verdict — not just confirming the form renders.
 ## Relationship to the two seams
 
 This is a manual-but-scripted validation pass per task, on top of the two seams in
-`docs/SPEC.md` (see `backend-testing` and `worker-testing`) — it doesn't replace them.
+`docs/spec/testing.md` (see `backend-testing` and `worker-testing`) — it doesn't replace them.
 Seams run in CI without a browser and cover backend behavior; Playwright confirms the
 actual end-user flow works, which only a real browser can show.

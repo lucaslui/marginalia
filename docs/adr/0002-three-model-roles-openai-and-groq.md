@@ -1,3 +1,8 @@
+---
+status: Accepted
+date: 2026-12-29
+---
+
 # Three model roles: generator, worker and judge, on OpenAI and Groq
 
 Not every call to a model needs the same model. The generator (Researcher-facing

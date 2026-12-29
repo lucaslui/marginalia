@@ -1,3 +1,8 @@
+---
+status: Accepted
+date: 2026-12-29
+---
+
 # Cheap LLM with structured output instead of a paid decision service
 
 A dedicated third-party classification service for all fast, calibrated decisions

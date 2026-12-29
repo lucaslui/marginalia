@@ -1,14 +1,17 @@
 ---
 name: worker-testing
-description: Use when testing Marginalia's Postgres-backed queue, worker and SSE streaming (the HTTP API seam in docs/SPEC.md) — idempotency, LISTEN/NOTIFY concurrency, and the Confirmation Gate's interrupt/resume contract.
+description: Use when testing Marginalia's Postgres-backed queue, worker and SSE streaming (the HTTP API seam in docs/spec/testing.md) — idempotency, LISTEN/NOTIFY concurrency, and the Confirmation Gate's interrupt/resume contract.
 ---
 
 # Worker and queue testing
 
-Covers seam 2 from `docs/SPEC.md`: the HTTP API against real Postgres and Qdrant (via
-`docker-compose`), with the graph replaced by a fake executor emitting known events. No
-Redis or dedicated broker exists in this architecture — the queue, idempotency and the
-SSE stream all live in Postgres, so this is where that design earns its test coverage.
+Covers seam 2 from `docs/spec/testing.md`: the HTTP API against real Postgres and Qdrant
+(via `docker-compose`), with the graph replaced by a fake executor emitting known events.
+No Redis or dedicated broker exists in this architecture (see
+`docs/spec/decisions/queueing-and-streaming.md`) — the queue, idempotency and the SSE
+stream all live in Postgres, so this is where that design earns its test coverage. The
+Confirmation Gate contract below also follows
+`docs/spec/decisions/human-in-the-loop.md`.
 
 ## Specifically verify
 
@@ -29,7 +32,7 @@ SSE stream all live in Postgres, so this is where that design earns its test cov
 
 ## How
 
-Use a fake executor (per `docs/SPEC.md`) that emits a scripted sequence of known events
+Use a fake executor (per `docs/spec/testing.md`) that emits a scripted sequence of known events
 instead of actually running the graph — this isolates queue/worker/streaming behavior
 from graph correctness, which belongs to `backend-testing`. Prefer polling with a timeout
 over a fixed `sleep` when asserting on async worker behavior, so tests stay fast when
@@ -37,5 +40,5 @@ things are fine and fail with a clear timeout instead of a flaky race when they 
 
 ## CI constraint
 
-Same as the rest of `docs/SPEC.md`'s testing decisions: this seam needs real Postgres and
-Qdrant (via `docker-compose`), but still zero paid LLM API key — the executor is fake.
+Same as the rest of `docs/spec/testing.md`: this seam needs real Postgres and Qdrant (via
+`docker-compose`), but still zero paid LLM API key — the executor is fake.

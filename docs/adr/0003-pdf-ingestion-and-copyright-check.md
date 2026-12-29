@@ -1,3 +1,8 @@
+---
+status: Accepted
+date: 2026-12-29
+---
+
 # PDF ingestion with an explicit copyright confirmation, not a silent assumption
 
 A knowledge base seeded only from documents a team itself wrote and owns never has to

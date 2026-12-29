@@ -5,14 +5,15 @@ description: Use when testing Marginalia's ingestion and RAG quality — chunkin
 
 # Data and retrieval testing
 
-Covers the parts of `docs/SPEC.md`'s ingestion and RAG decisions that a pass/fail seam
-test can't judge on its own — retrieval *quality*, not just "it returned something."
+Covers the parts of `docs/spec/decisions/ingestion-and-copyright.md` and
+`docs/spec/decisions/rag.md` that a pass/fail seam test can't judge on its own —
+retrieval *quality*, not just "it returned something."
 
 ## Ingestion
 
 - Unit-test the chunker and the structured-output-to-filter translation directly against
-  fixed fixture text (per `docs/SPEC.md`'s unit-test carve-out) — deterministic inputs,
-  deterministic expected chunks/filters.
+  fixed fixture text (per `docs/spec/testing.md`'s unit-test carve-out) — deterministic
+  inputs, deterministic expected chunks/filters.
 - **Isolation**: a Knowledge Base's Qdrant collection never returns another Knowledge
   Base's chunks — seed two Knowledge Bases with distinguishable content and assert a
   query against one never surfaces the other's vectors.
@@ -26,7 +27,7 @@ sparse retrieval would each rank differently alone, and assert the hybrid fusion
 changes the ranking versus either one in isolation. That's the only way to know the
 fusion is doing something, not just present in the code path.
 
-## Golden-dataset evals (Phase 5)
+## Golden-dataset evals (Phase 5, `docs/spec/decisions/evals.md`)
 
 - Keep each golden dataset as version-controlled fixtures, not generated on the fly —
   reproducibility matters more than freshness here.

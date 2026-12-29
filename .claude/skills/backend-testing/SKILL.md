@@ -1,12 +1,12 @@
 ---
 name: backend-testing
-description: Use when writing or running backend tests for Marginalia — the compiled-graph seam from docs/SPEC.md, pytest/httpx async conventions, and fixtures for fake models and the fake Decision Engine.
+description: Use when writing or running backend tests for Marginalia — the compiled-graph seam from docs/spec/testing.md, pytest/httpx async conventions, and fixtures for fake models and the fake Decision Engine.
 ---
 
 # Backend testing
 
-Covers seam 1 from `docs/SPEC.md`: the compiled graph invoked with fake models and a fake
-Decision Engine, over an in-memory checkpointer/store.
+Covers seam 1 from `docs/spec/testing.md`: the compiled graph invoked with fake models
+and a fake Decision Engine, over an in-memory checkpointer/store.
 
 ## Conventions
 

@@ -21,15 +21,15 @@ than deleting it silently):
 
 1. **Summary** — one to three bullets: what changed and why. Don't restate the diff line
    by line; the diff is right there.
-2. **Traces to** — a link to the `docs/SPEC.md` user story or `docs/ROADMAP.md` phase
-   this implements. If it's a pure refactor or chore with no story/phase, say that
+2. **Traces to** — a link to the `docs/spec/user-stories.md` story or `docs/ROADMAP.md`
+   phase this implements. If it's a pure refactor or chore with no story/phase, say that
    explicitly instead of inventing one.
 3. **Backend / Frontend** — confirm both shipped together for a user-facing feature, per
    `docs/ROADMAP.md`'s "every phase ships backend and frontend together." If this task is
    deliberately backend-only (the matching frontend task is tracked separately), say so
    and why.
 4. **ADRs** — link any new or changed ADR, or write "none."
-5. **Test plan** — which of the two seams in `docs/SPEC.md` were exercised, and anything
+5. **Test plan** — which of the two seams in `docs/spec/testing.md` were exercised, and anything
    the `tester` agent should specifically re-check locally (a command to run, a page and
    flow to click through). Include a screenshot or short clip for a UI change.
 

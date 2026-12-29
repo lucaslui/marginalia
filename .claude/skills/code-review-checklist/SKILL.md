@@ -30,15 +30,18 @@ path the tests don't cover?
   - Inside a module: the dependency rule in the `clean-architecture` skill — domain
     logic depends on a port, never a vendor SDK directly; adapters are the only place
     a vendor SDK is imported.
-- **No invented scope**: every feature traces to a `docs/SPEC.md` user story or a
+- **No invented scope**: every feature traces to a `docs/spec/user-stories.md` story or a
   `docs/ROADMAP.md` phase. Flag anything that doesn't, and flag a backend-only PR for a
   phase that calls for backend and frontend together.
 - **Cost discipline**: no new dependency with a required paid tier without an ADR
   explaining the exception.
-- **ADR completeness**: a new architectural decision has a matching ADR in `docs/adr/`,
-  same compact one-paragraph format as the existing ones.
-- **Testing seams**: covered by one of the two seams in `docs/SPEC.md`, or a narrow unit
-  test where isolated logic deserves one — not a test reaching into internal structure.
+- **ADR completeness**: a new architectural decision has a matching ADR in `docs/adr/`
+  (with current `status`/`date` frontmatter — an earlier ADR it supersedes should say so),
+  same compact one-paragraph format as the existing ones, and a matching update to the
+  relevant `docs/spec/decisions/<concept>.md` file.
+- **Testing seams**: covered by one of the two seams in `docs/spec/testing.md`, or a
+  narrow unit test where isolated logic deserves one — not a test reaching into internal
+  structure.
 - **PR and commit hygiene**: the PR body follows `pr-conventions`; commit messages follow
   `commit-conventions`.
 - **No reintroduced references** to the external project this architecture was adapted

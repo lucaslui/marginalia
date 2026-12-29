@@ -32,7 +32,7 @@ reach out, it calls a method on the port, not the SDK.
 
 ## Why this is here, not just general good taste
 
-This is what makes the two testing seams in `docs/SPEC.md` possible. "Fake models and a
+This is what makes the two testing seams in `docs/spec/testing.md` possible. "Fake models and a
 fake Decision Engine" and "the graph replaced by a fake executor" only work because
 domain logic talks to a port, so a test can hand it a fake implementation of that same
 port instead of the real adapter — without touching the domain logic's code at all. It's
@@ -46,5 +46,5 @@ A port earns its place only where something plausibly needs to be swapped or fak
 real testing seam, or an explicit multi-provider requirement like ADR 0002. Don't wrap a
 one-off call to a library that will never have a second implementation or a fake just to
 look "clean" — that's the over-engineering root `CLAUDE.md` already warns against. When
-in doubt: if nothing in `docs/SPEC.md`'s testing seams or an ADR needs this swapped or
-faked, a direct call is simpler and fine.
+in doubt: if nothing in `docs/spec/testing.md`'s testing seams or an ADR needs this
+swapped or faked, a direct call is simpler and fine.
