@@ -18,3 +18,4 @@ carries a `status` and a `date`:
 | [0002](0002-three-model-roles-openai-and-groq.md) | Three model roles: generator, worker and judge, on OpenAI and Groq | Accepted | 2026-12-29 |
 | [0003](0003-pdf-ingestion-and-copyright-check.md) | PDF ingestion with an explicit copyright confirmation, not a silent assumption | Accepted | 2026-12-29 |
 | [0004](0004-human-in-the-loop-without-an-operator-role.md) | Human-in-the-loop without a separate operator role | Accepted | 2026-12-29 |
+| [0005](0005-hand-rolled-sql-migrations-instead-of-alembic.md) | Hand-rolled SQL migrations instead of Alembic | Proposed | 2026-12-29 |
