@@ -77,6 +77,10 @@ end-to-end run doesn't need repeating after a review-driven fix. This gate cover
 correctness and convention compliance within already-accepted scope — it doesn't
 substitute for Lucas accepting a new story, ADR or phase ordering in the first place.
 
+Once a task's PR merges, **stop and ask Lucas before starting the next task** — even
+one that's already part of an approved multi-task breakdown (e.g. Phase 1's sequence of
+tasks). A merge is a checkpoint, not a cue to auto-chain into the next branch.
+
 ## Stack (see root `README.md` for the full picture)
 
 Backend: Python 3.12, `uv`, FastAPI, LangGraph. Frontend: React, Vite, TypeScript.
