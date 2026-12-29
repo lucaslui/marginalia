@@ -12,6 +12,8 @@ app = typer.Typer(help="Marginalia: operations commands.", no_args_is_help=True)
 @app.callback()
 def _callback() -> None:
     """Marginalia: operations commands."""
+    # Typer collapses a single-command app into a default command (no subcommand name
+    # needed); this callback keeps `marginalia api` requiring "api" as more commands land.
 
 
 @app.command()
