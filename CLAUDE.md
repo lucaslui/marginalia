@@ -68,10 +68,14 @@ Three subagents in `.claude/agents/` carry out the downstream work:
   exercises the two testing seams, and — once a frontend exists — drives the running app
   through a real browser with the Playwright MCP tools to validate the task end to end.
 
-A task merges into `main` only once both `reviewer` and `tester` have approved it. That
-gate covers correctness and convention compliance within already-accepted scope — it
-doesn't substitute for Lucas accepting a new story, ADR or phase ordering in the first
-place.
+The two gates run **in sequence, not in parallel**: `reviewer` goes first against the
+open pull request; `developer` iterates on its findings (pushing more commits to the
+same branch) until `reviewer` approves. Only then does `tester` run against the
+approved code. A task merges into `main` once both have approved — `tester` never
+starts against a diff `reviewer` hasn't already cleared, so its (costlier, slower)
+end-to-end run doesn't need repeating after a review-driven fix. This gate covers
+correctness and convention compliance within already-accepted scope — it doesn't
+substitute for Lucas accepting a new story, ADR or phase ordering in the first place.
 
 ## Stack (see root `README.md` for the full picture)
 
