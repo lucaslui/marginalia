@@ -42,7 +42,7 @@ export function KnowledgeBasesPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold text-ink">Knowledge Bases</h1>
+      <h1 className="font-display text-3xl tracking-wide text-ink">Knowledge Bases</h1>
 
       <form onSubmit={handleCreate} className="flex items-end gap-2">
         <div className="flex-1">
