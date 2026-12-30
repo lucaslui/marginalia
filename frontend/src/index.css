@@ -3,36 +3,35 @@
 /*
  * Design tokens: semantic CSS custom properties, redefined for dark mode, then
  * exposed to Tailwind via @theme inline so components reach for `bg-canvas`,
- * `text-ink`, `border-line`, etc. — never a raw Tailwind color like `bg-amber-500`
- * directly. Light mode keeps the original "paper and ink" palette: warm cream/
- * near-black neutrals plus one warm amber/gold accent (a "marginal annotation"
- * feel). Dark mode uses a separate deep-navy + lime-green palette instead of a
- * darkened version of the light one — see --accent below.
+ * `text-ink`, `border-line`, etc. — never a raw Tailwind color like `bg-blue-500`
+ * directly. Both modes use Lucas's requested palette: neutral gray surfaces/ink with
+ * one blue accent, in both light and dark mode.
  */
 :root {
   color-scheme: light dark;
 
-  --canvas: #fbf7f0;
-  --canvas-2: #f3ecdf;
-  --surface: #fffdf8;
-  --surface-2: #f6f0e4;
-  --ink: #2b2420;
-  --ink-2: #5a4f45;
-  --muted: #8a7f72;
-  --line: #e4dbc9;
-  --line-strong: #cbbfa6;
+  --canvas: #f9fafb;
+  --canvas-2: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #f3f4f6;
+  --ink: #111827;
+  --ink-2: #374151;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --line-strong: #d1d5db;
 
-  --accent: #a8721e;
-  --accent-strong: #8a5c15;
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
+  --accent-soft: #dbeafe;
 
-  --success: #2f6b3e;
-  --success-soft: #def0df;
-  --warning: #8a5a0a;
-  --warning-soft: #fbefd6;
-  --danger: #a23327;
-  --danger-soft: #fbe1db;
-  --info: #2f5c8c;
-  --info-soft: #e1edf7;
+  --success: #16a34a;
+  --success-soft: #f0fdf4;
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --info: #4f46e5;
+  --info-soft: #eef2ff;
 }
 
 /*
@@ -42,58 +41,60 @@
  * `:root[data-theme="dark"]` (so an explicit dark override wins regardless of system
  * preference). No `:root[data-theme="light"]` block is needed — when that attribute is
  * set, the media-query selector's `:not([data-theme="light"])` guard simply stops
- * matching, leaving the plain `:root` light tokens above in effect.
+ * matching, leaving the plain `:root` light tokens above in effect. Note
+ * `--accent-strong` lightens (rather than darkens) relative to `--accent` here — the
+ * usual, inverted hover/emphasis direction for a dark UI.
  */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --canvas: #10151d;
-    --canvas-2: #151b24;
-    --surface: #1b2432;
-    --surface-2: #141b26;
-    --ink: #f5f7fa;
-    --ink-2: #d7dce3;
-    --muted: #8b95a5;
-    --line: #2d3a4d;
-    --line-strong: #3c4a60;
+    --canvas: #111827;
+    --canvas-2: #1f2937;
+    --surface: #1f2937;
+    --surface-2: #374151;
+    --ink: #f3f4f6;
+    --ink-2: #d1d5db;
+    --muted: #9ca3af;
+    --line: #374151;
+    --line-strong: #4b5563;
 
-    --accent: #d4f23c;
-    --accent-strong: #e2f773;
-    --accent-soft: #2b3a1a;
+    --accent: #60a5fa;
+    --accent-strong: #93c5fd;
+    --accent-soft: #1e3a8a;
 
     --success: #4ade80;
-    --success-soft: #15301f;
+    --success-soft: #14532d;
     --warning: #fbbf24;
-    --warning-soft: #3d2d0c;
+    --warning-soft: #78350f;
     --danger: #f87171;
-    --danger-soft: #3a1619;
-    --info: #60a5fa;
-    --info-soft: #132a44;
+    --danger-soft: #7f1d1d;
+    --info: #818cf8;
+    --info-soft: #312e81;
   }
 }
 
 :root[data-theme='dark'] {
-  --canvas: #10151d;
-  --canvas-2: #151b24;
-  --surface: #1b2432;
-  --surface-2: #141b26;
-  --ink: #f5f7fa;
-  --ink-2: #d7dce3;
-  --muted: #8b95a5;
-  --line: #2d3a4d;
-  --line-strong: #3c4a60;
+  --canvas: #111827;
+  --canvas-2: #1f2937;
+  --surface: #1f2937;
+  --surface-2: #374151;
+  --ink: #f3f4f6;
+  --ink-2: #d1d5db;
+  --muted: #9ca3af;
+  --line: #374151;
+  --line-strong: #4b5563;
 
-  --accent: #d4f23c;
-  --accent-strong: #e2f773;
-  --accent-soft: #2b3a1a;
+  --accent: #60a5fa;
+  --accent-strong: #93c5fd;
+  --accent-soft: #1e3a8a;
 
   --success: #4ade80;
-  --success-soft: #15301f;
+  --success-soft: #14532d;
   --warning: #fbbf24;
-  --warning-soft: #3d2d0c;
+  --warning-soft: #78350f;
   --danger: #f87171;
-  --danger-soft: #3a1619;
-  --info: #60a5fa;
-  --info-soft: #132a44;
+  --danger-soft: #7f1d1d;
+  --info: #818cf8;
+  --info-soft: #312e81;
 }
 
 @theme inline {
