@@ -7,7 +7,7 @@ React + Vite SPA, no BFF: it calls the FastAPI backend directly at `VITE_API_URL
 
 ```bash
 npm install
-npm run dev     # http://localhost:5173, needs the backend running (see ../backend/README.md)
+npm run dev     # http://localhost:3000, needs the backend running (see ../backend/README.md)
 npm run build   # type-checks (tsc -b) and builds
 npm run lint
 ```

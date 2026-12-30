@@ -16,7 +16,7 @@ research steps by analyzing coverage gaps across the ingested Papers. Vocabulary
 ```bash
 docker compose up -d                              # Postgres + Qdrant
 uv run --project backend marginalia api           # http://localhost:8000
-cd frontend && npm install && npm run dev          # http://localhost:5173
+cd frontend && npm install && npm run dev          # http://localhost:3000
 ```
 
 See [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md)
