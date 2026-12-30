@@ -75,3 +75,44 @@ export function getKnowledgeBase(id: string): Promise<KnowledgeBase> {
 export function deleteKnowledgeBase(id: string): Promise<void> {
   return request(`/knowledge-bases/${id}`, { method: 'DELETE' })
 }
+
+export type PaperStatus = 'processing' | 'ready' | 'failed'
+
+export type Paper = {
+  id: string
+  filename: string
+  status: PaperStatus
+  error_message: string | null
+  created_at: string
+}
+
+export function listPapers(knowledgeBaseId: string): Promise<Paper[]> {
+  return request(`/knowledge-bases/${knowledgeBaseId}/papers`)
+}
+
+// Multipart upload: a PDF file plus the copyright confirmation checkbox (user story 3).
+// Not routed through `request()` — a non-2xx response here still carries a useful
+// `detail` (e.g. the 422 for an unconfirmed upload), handled the same way below.
+export async function uploadPaper(
+  knowledgeBaseId: string,
+  file: File,
+  copyrightConfirmed: boolean,
+): Promise<Paper> {
+  const body = new FormData()
+  body.append('file', file)
+  body.append('copyright_confirmed', String(copyrightConfirmed))
+  const response = await fetch(`${BASE}/knowledge-bases/${knowledgeBaseId}/papers`, {
+    method: 'POST',
+    headers: { Accept: 'application/json' },
+    body,
+  })
+  const responseBody = await response.json().catch(() => null)
+  if (!response.ok) {
+    const detail =
+      responseBody && typeof responseBody.detail === 'string'
+        ? responseBody.detail
+        : `Error ${response.status}`
+    throw new ApiError(response.status, detail)
+  }
+  return responseBody as Paper
+}
