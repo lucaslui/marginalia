@@ -1,8 +1,9 @@
 // An explicit confirmation step before a destructive action (user story 6: delete a
 // Knowledge Base only after an explicit confirmation, never on a single accidental
-// click). A native <dialog> rather than window.confirm(), so it can be styled and keeps
-// working with the rest of the page (and with automated testing).
-import { useEffect, useRef } from 'react'
+// click). Built on the `Dialog` primitive — same explicit-confirm-step behavior and
+// API as before this component was restyled.
+import { Button } from './ui/Button'
+import { Dialog } from './ui/Dialog'
 
 type ConfirmDialogProps = {
   open: boolean
@@ -23,27 +24,27 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  const ref = useRef<HTMLDialogElement>(null)
-
-  useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
-    if (!open && dialog.open) dialog.close()
-  }, [open])
-
   return (
-    <dialog ref={ref} onCancel={onCancel} aria-labelledby="confirm-dialog-title">
-      <h2 id="confirm-dialog-title">{title}</h2>
-      <p>{message}</p>
-      <menu>
-        <button type="button" onClick={onCancel} disabled={busy}>
+    <Dialog open={open} onCancel={onCancel} labelledBy="confirm-dialog-title">
+      <h2 id="confirm-dialog-title" className="text-base font-semibold text-ink">
+        {title}
+      </h2>
+      <p className="mt-2 text-sm text-ink-2">{message}</p>
+      <menu className="m-0 mt-6 flex list-none justify-end gap-2 p-0">
+        <Button type="button" variant="secondary" onClick={onCancel} disabled={busy}>
           Cancel
-        </button>
-        <button type="button" onClick={onConfirm} disabled={busy} autoFocus>
+        </Button>
+        <Button
+          type="button"
+          variant="destructive"
+          onClick={onConfirm}
+          disabled={busy}
+          loading={busy}
+          autoFocus
+        >
           {confirmLabel}
-        </button>
+        </Button>
       </menu>
-    </dialog>
+    </Dialog>
   )
 }

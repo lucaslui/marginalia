@@ -1,43 +1,96 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens: semantic CSS custom properties, redefined for dark mode, then
+ * exposed to Tailwind via @theme inline so components reach for `bg-canvas`,
+ * `text-ink`, `border-line`, etc. — never a raw Tailwind color like `bg-amber-500`
+ * directly. "Paper and ink" palette: warm cream/near-black neutrals plus one warm
+ * amber/gold accent (a "marginal annotation" feel), rather than a generic tech blue.
+ */
 :root {
   color-scheme: light dark;
-  font:
-    16px/1.5 system-ui,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+
+  --canvas: #fbf7f0;
+  --canvas-2: #f3ecdf;
+  --surface: #fffdf8;
+  --surface-2: #f6f0e4;
+  --ink: #2b2420;
+  --ink-2: #5a4f45;
+  --muted: #8a7f72;
+  --line: #e4dbc9;
+  --line-strong: #cbbfa6;
+
+  --accent: #a8721e;
+  --accent-strong: #8a5c15;
+
+  --success: #2f6b3e;
+  --success-soft: #def0df;
+  --warning: #8a5a0a;
+  --warning-soft: #fbefd6;
+  --danger: #a23327;
+  --danger-soft: #fbe1db;
+  --info: #2f5c8c;
+  --info-soft: #e1edf7;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #1a1612;
+    --canvas-2: #221d17;
+    --surface: #241f19;
+    --surface-2: #2c261e;
+    --ink: #f2e9db;
+    --ink-2: #d8cdbc;
+    --muted: #9c8f7d;
+    --line: #3a3127;
+    --line-strong: #4e4335;
+
+    --accent: #e0a940;
+    --accent-strong: #edbd64;
+
+    --success: #7fd08a;
+    --success-soft: #1e3321;
+    --warning: #e8b45b;
+    --warning-soft: #3a2d14;
+    --danger: #e8776a;
+    --danger-soft: #3a1e19;
+    --info: #86b4e0;
+    --info-soft: #1e2b3a;
+  }
 }
 
-#root {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-canvas-2: var(--canvas-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
 }
 
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 2rem;
-  font-size: 0.9rem;
-}
-
-header a {
-  font-size: 1.1rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-form {
-  display: flex;
-  gap: 0.5rem;
-  align-items: flex-end;
-  margin: 1rem 0 1.5rem;
+@layer base {
+  body {
+    @apply bg-canvas text-ink;
+    font-family:
+      ui-sans-serif,
+      system-ui,
+      sans-serif;
+  }
 }
 
 .visually-hidden {
@@ -50,23 +103,4 @@ form {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-
-dialog {
-  border: none;
-  border-radius: 8px;
-  padding: 1.5rem;
-  max-width: 28rem;
-}
-
-dialog::backdrop {
-  background: rgb(0 0 0 / 0.4);
-}
-
-dialog menu {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin: 1.5rem 0 0;
-  padding: 0;
 }
