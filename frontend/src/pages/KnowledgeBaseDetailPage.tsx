@@ -103,7 +103,7 @@ export function KnowledgeBaseDetailPage() {
         <>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-semibold text-ink">{knowledgeBase.name}</h1>
+              <h1 className="font-display text-3xl tracking-wide text-ink">{knowledgeBase.name}</h1>
               <p className="mt-1 text-sm text-muted">
                 Created {new Date(knowledgeBase.created_at).toLocaleString()}
               </p>

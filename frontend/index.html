@@ -5,6 +5,27 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Marginalia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Apply a manually-chosen light/dark override (if any) before first paint, to
+      // avoid a flash of the wrong theme. No stored preference means no `data-theme`
+      // attribute at all, and the page just follows `prefers-color-scheme` as before.
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('marginalia-theme')
+          if (stored === 'light' || stored === 'dark') {
+            document.documentElement.setAttribute('data-theme', stored)
+          }
+        } catch {
+          // localStorage unavailable (e.g. privacy mode) — fall back to system preference.
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

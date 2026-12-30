@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import { ApiStatus } from './components/ApiStatus'
+import { ThemeToggle } from './components/ThemeToggle'
 import { Brand } from './components/ui/Brand'
 import { KnowledgeBaseDetailPage } from './pages/KnowledgeBaseDetailPage'
 import { KnowledgeBasesPage } from './pages/KnowledgeBasesPage'
@@ -12,7 +13,10 @@ function App() {
           <Link to="/" className="no-underline">
             <Brand />
           </Link>
-          <ApiStatus />
+          <div className="flex items-center gap-3">
+            <ApiStatus />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-8">
