@@ -20,3 +20,4 @@ carries a `status` and a `date`:
 | [0004](0004-human-in-the-loop-without-an-operator-role.md) | Human-in-the-loop without a separate operator role | Accepted | 2026-12-29 |
 | [0005](0005-sqlalchemy-and-alembic-for-persistence-and-migrations.md) | SQLAlchemy 2.0 (async) + Alembic for persistence and migrations | Accepted | 2026-12-29 |
 | [0006](0006-local-fastembed-and-pdfplumber-for-ingestion.md) | Local fastembed (dense + sparse) and pdfplumber for PDF ingestion | Proposed | 2026-12-29 |
+| [0007](0007-tailwind-and-hand-rolled-ui-components.md) | Tailwind CSS v4 and a hand-rolled `components/ui/` folder, not a component-library dependency | Proposed | 2026-12-30 |
