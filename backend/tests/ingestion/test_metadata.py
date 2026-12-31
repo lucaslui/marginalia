@@ -3,12 +3,23 @@ carve-out) — the graceful-degradation paths (user story 19: CI must pass with 
 key), exercised with an injected fake client instead of a live network/API call.
 """
 
+import pytest
+
+from marginalia.core.settings import get_settings
 from marginalia.ingestion.metadata import PaperMetadata, extract_metadata
 
 
-def test_no_configured_key_degrades_to_empty_metadata() -> None:
-    # No `client` injected and no `GROQ_API_KEY` set in this process's environment.
-    result = extract_metadata("Some Paper Title\nJane Doe, John Smith\n2024\n")
+def test_no_configured_key_degrades_to_empty_metadata(monkeypatch: pytest.MonkeyPatch) -> None:
+    # No `client` injected. Explicitly clears `GROQ_API_KEY` (set to "", which always
+    # wins over a `.env` file value — an unset env var alone wouldn't, if a developer
+    # happens to have a real key in `backend/.env` locally) and the process-wide
+    # `@cache`d `Settings`, so this stays hermetic rather than relying on ambient state.
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    get_settings.cache_clear()
+    try:
+        result = extract_metadata("Some Paper Title\nJane Doe, John Smith\n2024\n")
+    finally:
+        get_settings.cache_clear()
 
     assert result == PaperMetadata()
 

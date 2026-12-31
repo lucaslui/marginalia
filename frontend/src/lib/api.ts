@@ -91,6 +91,7 @@ export type Paper = {
   venue: string | null
   copyright_guardrail_verdict: CopyrightGuardrailVerdict | null
   copyright_guardrail_reason: string | null
+  copyright_confirmed_at: string
   created_at: string
 }
 

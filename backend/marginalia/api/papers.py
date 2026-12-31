@@ -32,6 +32,9 @@ class PaperResponse(BaseModel):
     venue: str | None
     copyright_guardrail_verdict: CopyrightGuardrailVerdict | None
     copyright_guardrail_reason: str | None
+    # Exposed so a renewed confirmation (`reconfirm-copyright` below) is actually
+    # observable through the API, not just recorded silently in the database.
+    copyright_confirmed_at: datetime
     created_at: datetime
 
     @classmethod
@@ -47,6 +50,7 @@ class PaperResponse(BaseModel):
             venue=paper.venue,
             copyright_guardrail_verdict=paper.copyright_guardrail_verdict,
             copyright_guardrail_reason=paper.copyright_guardrail_reason,
+            copyright_confirmed_at=paper.copyright_confirmed_at,
             created_at=paper.created_at,
         )
 
