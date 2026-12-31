@@ -61,3 +61,13 @@ def _body_font_size(char_sizes: list[float]) -> float | None:
         return mode(round(size, 1) for size in char_sizes)
     except StatisticsError:
         return None
+
+
+def extract_pdf_metadata(pdf_bytes: bytes) -> dict[str, str]:
+    """Raw PDF metadata (Producer/Creator/Subject/Keywords/etc.) as pdfplumber exposes
+    it — fed to `ingestion.copyright_guardrail`, since a publisher's PDF-generation
+    tooling sometimes shows up there even when the extracted text doesn't mention it.
+    A second, separate `pdfplumber.open()` call (cheap, metadata-only) so this stays
+    independent of `extract_lines` above."""
+    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+        return {str(key): str(value) for key, value in (pdf.metadata or {}).items()}

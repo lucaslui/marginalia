@@ -9,3 +9,11 @@ only by evals, never in production traffic). The Decision Engine is a fourth, na
 use of the generator-tier provider: structured-output calls (Pydantic schema) answering
 typed yes/no or multiple-choice questions for guardrails, routing and the confirmation
 gate — not a separate service.
+
+**Current implementation status (Phase 1):** only the worker role exists so far, and
+only as a direct `groq` SDK call scoped to Paper metadata extraction
+(`backend/marginalia/ingestion/metadata.py`), not yet the generic swappable factory
+described above — that lands in Phase 2 once the Decision Engine/router/guardrails need
+all three roles and a real swap point. `groq_api_key`/`groq_worker_model` in
+`marginalia.core.settings` are today's model configuration; the generator and judge
+roles, and the factory itself, don't exist in code yet.

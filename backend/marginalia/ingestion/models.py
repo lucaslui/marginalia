@@ -9,6 +9,7 @@ from datetime import datetime
 from enum import StrEnum
 
 from sqlalchemy import DateTime, Enum, ForeignKey, Text, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -45,6 +46,23 @@ _PaperStatusType = Enum(
 )
 
 
+class CopyrightGuardrailVerdict(StrEnum):
+    """See `docs/GLOSSARY.md`'s Copyright Guardrail and ADR 0003 — a best-effort
+    heuristic verdict recorded on the Paper at ingestion time, never a legal
+    determination. `None` on the Paper means the guardrail hasn't run yet."""
+
+    CLEAR = "clear"
+    NEEDS_RECONFIRMATION = "needs_reconfirmation"
+
+
+# Same lowercase-`.value`-as-label pattern as `_PaperStatusType` above.
+_CopyrightGuardrailVerdictType = Enum(
+    CopyrightGuardrailVerdict,
+    name="copyright_guardrail_verdict",
+    values_callable=lambda cls: [member.value for member in cls],
+)
+
+
 class Paper(Base):
     __tablename__ = "papers"
 
@@ -65,6 +83,20 @@ class Paper(Base):
     copyright_confirmed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
     )
+    # Paper metadata (user story 4), extracted best-effort by the Worker role at
+    # ingestion time — any field can be missing if extraction degrades gracefully.
+    title: Mapped[str | None] = mapped_column(Text, nullable=True)
+    authors: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
+    year: Mapped[int | None] = mapped_column(nullable=True)
+    venue: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # The Copyright Guardrail's verdict (user story 6 / ADR 0003) — `None` until the
+    # check actually runs during ingestion, not a third enum member.
+    copyright_guardrail_verdict: Mapped[CopyrightGuardrailVerdict | None] = mapped_column(
+        _CopyrightGuardrailVerdictType, nullable=True
+    )
+    copyright_guardrail_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()"), nullable=False
     )
