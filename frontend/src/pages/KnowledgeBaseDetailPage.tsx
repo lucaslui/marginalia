@@ -1,11 +1,12 @@
 // Knowledge Base detail view. Delete requires an explicit confirmation step (user
-// story 6). Paper upload (user stories 2/3) and the Papers list (user story 5,
-// minimally — status and error only, not live progress) live here too.
-import { ArrowLeft, FileText, Trash2 } from 'lucide-react'
+// story 6, both halves: Knowledge Base and Paper). Paper upload (user stories 2/3), the
+// Papers list with extracted metadata (user story 4) and status (user story 5), and the
+// Copyright Guardrail's re-confirmation prompt (user story 6/ADR 0003) live here too.
+import { ArrowLeft, CheckCircle2, FileText, RefreshCw, Trash2 } from 'lucide-react'
 import { type FormEvent, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ConfirmDialog } from '../components/ConfirmDialog'
-import { Badge } from '../components/ui/Badge'
+import { Badge, GuardrailBadge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Checkbox } from '../components/ui/Checkbox'
@@ -13,13 +14,21 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { Input } from '../components/ui/Input'
 import {
   deleteKnowledgeBase,
+  deletePaper,
   errorMessage,
   getKnowledgeBase,
   listPapers,
+  reconfirmCopyright,
   uploadPaper,
   type KnowledgeBase,
   type Paper,
 } from '../lib/api'
+
+function paperSubtitle(paper: Paper): string | null {
+  const parts = [paper.authors.length > 0 ? paper.authors.join(', ') : null, paper.venue, paper.year?.toString()]
+    .filter((part): part is string => Boolean(part))
+  return parts.length > 0 ? parts.join(' — ') : null
+}
 
 export function KnowledgeBaseDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -35,6 +44,14 @@ export function KnowledgeBaseDetailPage() {
   const [copyrightConfirmed, setCopyrightConfirmed] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
+
+  const [paperPendingDeletion, setPaperPendingDeletion] = useState<Paper | null>(null)
+  const [deletingPaperId, setDeletingPaperId] = useState<string | null>(null)
+  const [reconfirmingPaperId, setReconfirmingPaperId] = useState<string | null>(null)
+  // Session-local only (resets on reload) — a lightweight "you just did this" indicator,
+  // not a persisted audit field. The guardrail's badge/reason below it never disappears
+  // regardless, so the fact a warning was once raised is never silently discarded.
+  const [reconfirmedPaperIds, setReconfirmedPaperIds] = useState<Set<string>>(new Set())
 
   useEffect(() => {
     if (!id) return
@@ -82,6 +99,35 @@ export function KnowledgeBaseDetailPage() {
       setUploadError(errorMessage(err))
     } finally {
       setUploading(false)
+    }
+  }
+
+  async function handleDeletePaper() {
+    if (!id || !paperPendingDeletion) return
+    const paperId = paperPendingDeletion.id
+    setDeletingPaperId(paperId)
+    try {
+      await deletePaper(id, paperId)
+      setPapers((current) => current?.filter((paper) => paper.id !== paperId) ?? current)
+      setPaperPendingDeletion(null)
+    } catch (err) {
+      setPapersError(errorMessage(err))
+    } finally {
+      setDeletingPaperId(null)
+    }
+  }
+
+  async function handleReconfirmCopyright(paper: Paper) {
+    if (!id) return
+    setReconfirmingPaperId(paper.id)
+    try {
+      const updated = await reconfirmCopyright(id, paper.id)
+      setPapers((current) => current?.map((p) => (p.id === updated.id ? updated : p)) ?? current)
+      setReconfirmedPaperIds((current) => new Set(current).add(paper.id))
+    } catch (err) {
+      setPapersError(errorMessage(err))
+    } finally {
+      setReconfirmingPaperId(null)
     }
   }
 
@@ -159,24 +205,64 @@ export function KnowledgeBaseDetailPage() {
             )}
             {papers && papers.length > 0 && (
               <ul className="flex flex-col gap-2">
-                {papers.map((paper) => (
-                  <li key={paper.id}>
-                    <Card className="flex flex-col gap-2">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="flex items-center gap-2 font-medium text-ink">
-                          <FileText className="size-4 shrink-0 text-muted" aria-hidden />
-                          {paper.filename}
-                        </span>
-                        <Badge status={paper.status} />
-                      </div>
-                      {paper.status === 'failed' && paper.error_message && (
-                        <p role="alert" className="text-sm text-danger">
-                          {paper.error_message}
-                        </p>
-                      )}
-                    </Card>
-                  </li>
-                ))}
+                {papers.map((paper) => {
+                  const subtitle = paperSubtitle(paper)
+                  return (
+                    <li key={paper.id}>
+                      <Card className="flex flex-col gap-2">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 flex-col gap-0.5">
+                            <span className="flex items-center gap-2 font-medium text-ink">
+                              <FileText className="size-4 shrink-0 text-muted" aria-hidden />
+                              <span className="truncate">{paper.title ?? paper.filename}</span>
+                            </span>
+                            {paper.title && (
+                              <span className="pl-6 text-xs text-muted">{paper.filename}</span>
+                            )}
+                            {subtitle && <span className="pl-6 text-xs text-ink-2">{subtitle}</span>}
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <Badge status={paper.status} />
+                            <Button
+                              variant="destructive"
+                              className="px-2 py-1.5"
+                              onClick={() => setPaperPendingDeletion(paper)}
+                              aria-label={`Delete ${paper.title ?? paper.filename}`}
+                            >
+                              <Trash2 className="size-4" aria-hidden />
+                            </Button>
+                          </div>
+                        </div>
+                        {paper.status === 'failed' && paper.error_message && (
+                          <p role="alert" className="text-sm text-danger">
+                            {paper.error_message}
+                          </p>
+                        )}
+                        {paper.copyright_guardrail_verdict === 'needs_reconfirmation' && (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <GuardrailBadge reason={paper.copyright_guardrail_reason} />
+                            {reconfirmedPaperIds.has(paper.id) ? (
+                              <span className="inline-flex items-center gap-1 text-xs text-success">
+                                <CheckCircle2 className="size-3.5" aria-hidden />
+                                Re-confirmed
+                              </span>
+                            ) : (
+                              <Button
+                                variant="secondary"
+                                className="px-2 py-1 text-xs"
+                                loading={reconfirmingPaperId === paper.id}
+                                onClick={() => handleReconfirmCopyright(paper)}
+                              >
+                                <RefreshCw className="size-3.5" aria-hidden />
+                                Re-confirm
+                              </Button>
+                            )}
+                          </div>
+                        )}
+                      </Card>
+                    </li>
+                  )
+                })}
               </ul>
             )}
           </div>
@@ -191,6 +277,16 @@ export function KnowledgeBaseDetailPage() {
         busy={deleting}
         onCancel={() => setConfirmingDelete(false)}
         onConfirm={handleDelete}
+      />
+
+      <ConfirmDialog
+        open={paperPendingDeletion !== null}
+        title="Delete Paper"
+        message={`Delete "${paperPendingDeletion?.title ?? paperPendingDeletion?.filename ?? ''}"? This cannot be undone.`}
+        confirmLabel={deletingPaperId ? 'Deleting…' : 'Delete'}
+        busy={deletingPaperId !== null}
+        onCancel={() => setPaperPendingDeletion(null)}
+        onConfirm={handleDeletePaper}
       />
     </section>
   )

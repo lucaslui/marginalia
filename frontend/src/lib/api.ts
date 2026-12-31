@@ -78,16 +78,36 @@ export function deleteKnowledgeBase(id: string): Promise<void> {
 
 export type PaperStatus = 'processing' | 'ready' | 'failed'
 
+export type CopyrightGuardrailVerdict = 'clear' | 'needs_reconfirmation'
+
 export type Paper = {
   id: string
   filename: string
   status: PaperStatus
   error_message: string | null
+  title: string | null
+  authors: string[]
+  year: number | null
+  venue: string | null
+  copyright_guardrail_verdict: CopyrightGuardrailVerdict | null
+  copyright_guardrail_reason: string | null
   created_at: string
 }
 
 export function listPapers(knowledgeBaseId: string): Promise<Paper[]> {
   return request(`/knowledge-bases/${knowledgeBaseId}/papers`)
+}
+
+export function deletePaper(knowledgeBaseId: string, paperId: string): Promise<void> {
+  return request(`/knowledge-bases/${knowledgeBaseId}/papers/${paperId}`, { method: 'DELETE' })
+}
+
+// Records a renewed copyright confirmation after the Researcher sees the Copyright
+// Guardrail's warning (user story 6) — an audit-trail action, not a re-ingestion trigger.
+export function reconfirmCopyright(knowledgeBaseId: string, paperId: string): Promise<Paper> {
+  return request(`/knowledge-bases/${knowledgeBaseId}/papers/${paperId}/reconfirm-copyright`, {
+    method: 'POST',
+  })
 }
 
 // Multipart upload: a PDF file plus the copyright confirmation checkbox (user story 3).
