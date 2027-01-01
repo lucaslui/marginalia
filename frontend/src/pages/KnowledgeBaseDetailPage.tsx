@@ -270,6 +270,7 @@ export function KnowledgeBaseDetailPage() {
       )}
 
       <ConfirmDialog
+        id="delete-knowledge-base"
         open={confirmingDelete}
         title="Delete Knowledge Base"
         message={`Delete "${knowledgeBase?.name ?? ''}" and everything in it? This cannot be undone.`}
@@ -280,6 +281,7 @@ export function KnowledgeBaseDetailPage() {
       />
 
       <ConfirmDialog
+        id={`delete-paper-${paperPendingDeletion?.id ?? 'none'}`}
         open={paperPendingDeletion !== null}
         title="Delete Paper"
         message={`Delete "${paperPendingDeletion?.title ?? paperPendingDeletion?.filename ?? ''}"? This cannot be undone.`}

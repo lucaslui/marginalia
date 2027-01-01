@@ -6,6 +6,11 @@ import { Button } from './ui/Button'
 import { Dialog } from './ui/Dialog'
 
 type ConfirmDialogProps = {
+  // A page can render more than one ConfirmDialog at once (e.g. a Knowledge Base's and
+  // a Paper's delete confirmation both mounted, only one ever `open` at a time) — `id`
+  // must be unique per instance so each dialog's `aria-labelledby` points at its own
+  // heading, not whichever instance happened to render its `id` first.
+  id: string
   open: boolean
   title: string
   message: string
@@ -16,6 +21,7 @@ type ConfirmDialogProps = {
 }
 
 export function ConfirmDialog({
+  id,
   open,
   title,
   message,
@@ -24,9 +30,10 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const titleId = `${id}-title`
   return (
-    <Dialog open={open} onCancel={onCancel} labelledBy="confirm-dialog-title">
-      <h2 id="confirm-dialog-title" className="text-base font-semibold text-ink">
+    <Dialog open={open} onCancel={onCancel} labelledBy={titleId}>
+      <h2 id={titleId} className="text-base font-semibold text-ink">
         {title}
       </h2>
       <p className="mt-2 text-sm text-ink-2">{message}</p>
