@@ -85,3 +85,26 @@ def upsert_chunks(
 
 def _to_qdrant_sparse_vector(vector: SparseVector) -> models.SparseVector:
     return models.SparseVector(indices=vector.indices, values=vector.values)
+
+
+def delete_paper_chunks(client: QdrantClient, collection: str, paper_id: UUID) -> None:
+    """Deletes just one Paper's points from the Knowledge Base's shared collection via a
+    payload filter on `paper_id` — unlike deleting a whole Knowledge Base (a separate,
+    already-flagged gap: it doesn't clean up Qdrant at all), deleting one Paper must not
+    drop its sibling Papers' points. A no-op if the collection doesn't exist (e.g. a
+    Paper whose ingestion failed before any chunk was ever upserted)."""
+    if not client.collection_exists(collection):
+        return
+    client.delete(
+        collection,
+        points_selector=models.FilterSelector(
+            filter=models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="paper_id", match=models.MatchValue(value=str(paper_id))
+                    )
+                ]
+            )
+        ),
+        wait=True,
+    )

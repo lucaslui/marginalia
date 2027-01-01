@@ -17,7 +17,7 @@ frontend together, with Playwright driving the browser once there's a UI to driv
   end, CI running lint/typecheck on every pull request. Proves the stack wires together
   before any feature exists.
 
-- [ ] **Phase 1 — Knowledge Bases and ingestion**
+- [x] **Phase 1 — Knowledge Bases and ingestion**
   Backend: CRUD for Knowledge Bases. PDF upload with the copyright confirmation checkbox
   (`docs/TERMS.md`). Parsing → chunking → embedding → upsert into a per-Knowledge-Base
   Qdrant collection. Paper metadata extraction (title/authors/year/venue). The Copyright

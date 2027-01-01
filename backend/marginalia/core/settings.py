@@ -12,6 +12,14 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://localhost:6333"
     origins_allowed: list[str] = ["*"]
 
+    # Worker-role model (see ADR 0002/`docs/spec/decisions/models.md`) used today only
+    # for Paper metadata extraction (`ingestion.metadata`) — the full three-role model
+    # factory is Phase 2 scope. `None` means "no key configured": metadata extraction
+    # then degrades to an empty result rather than failing ingestion (user story 19:
+    # CI must pass with no paid API key at all).
+    groq_api_key: str | None = None
+    groq_worker_model: str = "openai/gpt-oss-20b"
+
 
 @cache
 def get_settings() -> Settings:

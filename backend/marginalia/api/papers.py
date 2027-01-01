@@ -1,6 +1,7 @@
-"""Paper upload and listing (`docs/spec/user-stories.md` #2, #3, #5 — current fields
-only, not live progress). No domain logic here — each route opens a session from the
-session factory and delegates to `marginalia.ingestion`.
+"""Paper upload, listing, deletion and copyright re-confirmation
+(`docs/spec/user-stories.md` #2, #3, #4, #5, #6 — current fields only, not live
+progress). No domain logic here — each route opens a session from the session factory
+and delegates to `marginalia.ingestion`/`marginalia.rag`.
 """
 
 from __future__ import annotations
@@ -15,7 +16,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from marginalia.ingestion import knowledge_bases as knowledge_base_repository
 from marginalia.ingestion import papers as repository
-from marginalia.ingestion.models import PaperStatus
+from marginalia.ingestion.models import CopyrightGuardrailVerdict, PaperStatus
+from marginalia.rag.collection import collection_name
+from marginalia.rag.index import delete_paper_chunks
 
 
 class PaperResponse(BaseModel):
@@ -23,6 +26,15 @@ class PaperResponse(BaseModel):
     filename: str
     status: PaperStatus
     error_message: str | None
+    title: str | None
+    authors: list[str]
+    year: int | None
+    venue: str | None
+    copyright_guardrail_verdict: CopyrightGuardrailVerdict | None
+    copyright_guardrail_reason: str | None
+    # Exposed so a renewed confirmation (`reconfirm-copyright` below) is actually
+    # observable through the API, not just recorded silently in the database.
+    copyright_confirmed_at: datetime
     created_at: datetime
 
     @classmethod
@@ -32,6 +44,13 @@ class PaperResponse(BaseModel):
             filename=paper.filename,
             status=paper.status,
             error_message=paper.error_message,
+            title=paper.title,
+            authors=paper.authors,
+            year=paper.year,
+            venue=paper.venue,
+            copyright_guardrail_verdict=paper.copyright_guardrail_verdict,
+            copyright_guardrail_reason=paper.copyright_guardrail_reason,
+            copyright_confirmed_at=paper.copyright_confirmed_at,
             created_at=paper.created_at,
         )
 
@@ -86,5 +105,28 @@ def create_router(
                 raise HTTPException(status_code=404, detail="Knowledge Base not found")
             papers = await repository.list_by_knowledge_base(session, knowledge_base_id)
         return [PaperResponse.from_domain(paper) for paper in papers]
+
+    @router.delete("/{paper_id}", status_code=204)
+    async def delete_paper(knowledge_base_id: UUID, paper_id: UUID) -> None:
+        async with session_factory() as session:
+            paper = await repository.get(session, paper_id)
+            if paper is None or paper.knowledge_base_id != knowledge_base_id:
+                raise HTTPException(status_code=404, detail="Paper not found")
+
+            # Qdrant first: if this fails, the Paper (and its still-searchable chunks)
+            # stays intact rather than the DB row vanishing while orphaned points remain.
+            delete_paper_chunks(qdrant_client, collection_name(knowledge_base_id), paper_id)
+            await repository.delete(session, paper_id)
+            await session.commit()
+
+    @router.post("/{paper_id}/reconfirm-copyright")
+    async def reconfirm_copyright(knowledge_base_id: UUID, paper_id: UUID) -> PaperResponse:
+        async with session_factory() as session:
+            paper = await repository.get(session, paper_id)
+            if paper is None or paper.knowledge_base_id != knowledge_base_id:
+                raise HTTPException(status_code=404, detail="Paper not found")
+            paper = await repository.reconfirm_copyright(session, paper_id)
+            await session.commit()
+        return PaperResponse.from_domain(paper)
 
     return router

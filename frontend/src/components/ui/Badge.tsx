@@ -39,3 +39,26 @@ export function Badge({ status, className }: BadgeProps) {
     </span>
   )
 }
+
+// The Copyright Guardrail's warning (`docs/GLOSSARY.md`, ADR 0003) — a sibling of the
+// status pill above, sharing the same semantic warning tone rather than a one-off color.
+type GuardrailBadgeProps = {
+  reason: string | null
+  className?: string
+}
+
+export function GuardrailBadge({ reason, className }: GuardrailBadgeProps) {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium',
+        toneClasses.warning,
+        className,
+      )}
+      title={reason ?? undefined}
+    >
+      <AlertTriangle className="size-3.5" aria-hidden />
+      Needs copyright re-confirmation
+    </span>
+  )
+}
