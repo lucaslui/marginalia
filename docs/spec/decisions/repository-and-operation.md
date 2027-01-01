@@ -19,10 +19,11 @@ The frontend's styling foundation is Tailwind CSS v4 plus a small hand-rolled
 `frontend/src/components/ui/` folder (`Button`, `Input`, `Checkbox`, `Card`, `Badge`,
 `Dialog`, `EmptyState`, `Spinner`, `Brand`), not a component-library dependency
 (shadcn/ui, Radix, Mantine, Chakra, etc.) — see
-[ADR 0007](../../adr/0007-tailwind-and-hand-rolled-ui-components.md), pending Lucas's
-acceptance. Design tokens are semantic CSS custom properties in `index.css` (a warm
-"paper and ink" palette — cream/near-black neutrals, one amber/gold accent, status
-colors for Paper state), redefined under `@media (prefers-color-scheme: dark)` and
-exposed to Tailwind via `@theme inline`, so components use `bg-canvas`/`text-ink`-style
-classes rather than a raw Tailwind color. Light/dark mode follows the OS preference only
-— no manual toggle UI in v1.
+[ADR 0007](../../adr/0007-tailwind-and-hand-rolled-ui-components.md). Design tokens are
+semantic CSS custom properties in `index.css` (a gray-neutral palette with one blue
+accent, status colors for Paper state), redefined under
+`@media (prefers-color-scheme: dark)` and exposed to Tailwind via `@theme inline`, so
+components use `bg-canvas`/`text-ink`-style classes rather than a raw Tailwind color. A
+manual light/dark toggle in the header overrides the OS preference via a `data-theme`
+attribute, persisted in `localStorage`; with no stored override the OS preference is
+followed as before.
