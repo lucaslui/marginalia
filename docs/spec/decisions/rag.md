@@ -9,4 +9,4 @@ chunking. Each chunk carries Paper id, title and section as payload for citation
 
 Embedding and PDF-parsing libraries: local fastembed (dense MiniLM + sparse BM25) and
 `pdfplumber` — see [ADR 0006](../../adr/0006-local-fastembed-and-pdfplumber-for-ingestion.md)
-(`status: Proposed`, pending Lucas's acceptance).
+(`status: Accepted`).
