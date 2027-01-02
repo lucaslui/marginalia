@@ -21,5 +21,5 @@ carries a `status` and a `date`:
 | [0005](0005-sqlalchemy-and-alembic-for-persistence-and-migrations.md) | SQLAlchemy 2.0 (async) + Alembic for persistence and migrations | Accepted | 2026-12-29 |
 | [0006](0006-local-fastembed-and-pdfplumber-for-ingestion.md) | Local fastembed (dense + sparse) and pdfplumber for PDF ingestion | Accepted | 2026-12-29 |
 | [0007](0007-tailwind-and-hand-rolled-ui-components.md) | Tailwind CSS v4 and a hand-rolled `components/ui/` folder, not a component-library dependency | Accepted | 2026-12-30 |
-| [0008](0008-anthropic-replaces-openai-for-the-generator-role.md) | Anthropic replaces OpenAI for the generator role | Proposed | 2027-01-01 |
-| [0009](0009-langgraph-for-the-question-path-and-a-swappable-model-client-port.md) | LangGraph for the question-path graph, and a swappable `ModelClient` port | Proposed | 2027-01-01 |
+| [0008](0008-anthropic-replaces-openai-for-the-generator-role.md) | Anthropic replaces OpenAI for the generator role | Accepted | 2027-01-01 |
+| [0009](0009-langgraph-for-the-question-path-and-a-swappable-model-client-port.md) | LangGraph for the question-path graph, and a swappable `ModelClient` port | Accepted | 2027-01-01 |
