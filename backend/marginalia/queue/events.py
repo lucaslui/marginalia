@@ -23,10 +23,17 @@ import psycopg
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from marginalia.queue import jobs as jobs_repository
 from marginalia.queue.models import JobEvent as JobEventModel
+from marginalia.queue.models import JobStatus
 
 # A Job's stream ends on one of these — the SSE endpoint stops after replaying it.
 TERMINAL_EVENT_TYPES = frozenset({"done", "error"})
+
+# Once a Job is in one of these, its event log can never grow further — `stream` uses
+# this to close out a reconnect that already caught up (`after_id` at or past the last
+# event) instead of polling forever for an event that will never arrive.
+_TERMINAL_JOB_STATUSES = frozenset({JobStatus.COMPLETED, JobStatus.FAILED})
 
 _DEFAULT_POLL_INTERVAL_SECONDS = 2.0
 
@@ -79,6 +86,12 @@ async def stream(
     (no `Last-Event-ID`) replays the whole history — the same catch-up path a
     reconnecting client takes, just starting from the beginning instead of partway
     through.
+
+    A client can also reconnect with `after_id` already at or past the Job's last
+    event (it saw everything, including `done`/`error`, before its connection dropped)
+    — `fetch_since` then never returns anything to re-check, so this closes the stream
+    itself once it sees the Job is already `completed`/`failed`, rather than polling
+    forever for an event that can never arrive.
     """
     last_id = after_id
     connection = await psycopg.AsyncConnection.connect(database_url, autocommit=True)
@@ -91,6 +104,11 @@ async def stream(
                 last_id = event.id
                 yield event
                 if event.event_type in TERMINAL_EVENT_TYPES:
+                    return
+            if not pending:
+                async with session_factory() as session:
+                    job = await jobs_repository.get(session, job_id)
+                if job is not None and job.status in _TERMINAL_JOB_STATUSES:
                     return
             # A fresh generator each tick: `notifies()`'s `timeout` is a one-shot
             # deadline, not a per-call one, so it can't be reused across iterations.

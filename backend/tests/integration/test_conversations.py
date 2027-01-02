@@ -249,11 +249,16 @@ async def test_job_events_stream_in_order_and_terminate_on_completion() -> None:
         )
         job_id = send_response.json()["id"]
 
+        # No artificial delay/readiness-signal between these two: `httpx`'s in-process
+        # ASGI transport doesn't hand back a response (even just its headers) until the
+        # SSE generator produces its first real chunk, so `read_stream` below can't
+        # signal "subscribed" any sooner than that chunk existing in the first place —
+        # there's nothing for a readiness wait to usefully wait on. Running both
+        # concurrently with no ordering assumption between them still exercises the
+        # live (`NOTIFY`-driven) delivery path during real async I/O (both tasks make
+        # real Postgres round-trips), and the assertions below hold regardless of
+        # exactly how the two interleave.
         async def run_job() -> None:
-            # Give the SSE reader below a moment to subscribe (`LISTEN`) before any
-            # event exists, so this also exercises the live (`NOTIFY`-driven) path, not
-            # just catch-up over an already-finished Job.
-            await asyncio.sleep(0.2)
             executor = ScriptedExecutor(default_script())
             processed = await worker.process_next(
                 session_factory, executor=executor, worker_id="worker-1"
@@ -324,6 +329,57 @@ async def test_reconnecting_with_last_event_id_catches_up_missed_events() -> Non
     # Neither lost (all 3 remaining events present) nor double-received (the first two
     # don't reappear).
     assert len(missed_events) == 3
+
+    await engine.dispose()
+
+
+async def test_reconnecting_at_the_last_event_closes_the_stream_immediately() -> None:
+    """A client that already saw every event (including the terminal `done`) before
+    reconnecting must get an immediately-closing stream, not one that polls forever for
+    an event that can never arrive — regression test for a bug where `events.stream`
+    only checked for a terminal event inside a non-empty `pending` batch, which
+    `fetch_since` never returns once `Last-Event-ID` is already at or past the last
+    event.
+    """
+    settings = Settings()
+    engine = create_engine(settings.database_url)
+    session_factory = create_session_factory(engine)
+
+    app = create_app(settings)
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        knowledge_base_id = await _create_knowledge_base(client)
+        conversation_id = await _create_conversation(client, knowledge_base_id)
+        send_response = await client.post(
+            f"/conversations/{conversation_id}/messages",
+            json={"message_id": str(uuid4()), "content": "question"},
+        )
+        job_id = send_response.json()["id"]
+
+        executor = ScriptedExecutor(default_script())
+        processed = await worker.process_next(
+            session_factory, executor=executor, worker_id="worker-1"
+        )
+        assert processed
+
+        first_response = await client.get(f"/conversations/{conversation_id}/jobs/{job_id}/events")
+        all_events = _parse_sse(first_response.text)
+        last_event_id = all_events[-1][0]
+        assert all_events[-1][1] == "done"
+
+        # Without the fix this hangs until the poll loop's own timeout budget is
+        # exhausted (or forever, since it re-arms every tick) — the generous overall
+        # `wait_for` just turns that hang into a clear test failure instead of CI
+        # stalling indefinitely.
+        reconnect_response = await asyncio.wait_for(
+            client.get(
+                f"/conversations/{conversation_id}/jobs/{job_id}/events",
+                headers={"Last-Event-ID": str(last_event_id)},
+            ),
+            timeout=5,
+        )
+
+    assert reconnect_response.text == ""
 
     await engine.dispose()
 
