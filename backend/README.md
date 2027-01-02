@@ -13,6 +13,7 @@ From this directory:
 uv sync
 uv run alembic upgrade head     # applies pending migrations (needs Postgres up)
 uv run marginalia api          # http://localhost:8000, needs Postgres + Qdrant (see root docker-compose.yml)
+uv run marginalia worker       # claims/processes queued Jobs (see marginalia/queue/README.md); needs ANTHROPIC_API_KEY
 uv run pytest                  # -m "not integration" skips the Postgres/Qdrant-backed tests
 uv run ruff check .
 uv run ruff format --check .

@@ -6,9 +6,17 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
-from marginalia.core.db import async_database_url
+from marginalia.core.db import Base, async_database_url
 from marginalia.core.settings import get_settings
-from marginalia.ingestion.models import Base as IngestionBase
+
+# Every domain concept's `models.py` (`marginalia.ingestion.models`,
+# `marginalia.queue.models`, ...) maps its ORM classes onto this one shared `Base`
+# (`core.db` — a single `MetaData` is what lets a foreign key in one concept's table
+# resolve against another's, and what autogenerate diffs the whole schema against). The
+# imports below are for their side effect of registering each module's tables onto it;
+# nothing in this file calls them directly.
+from marginalia.ingestion import models as _ingestion_models  # noqa: F401
+from marginalia.queue import models as _queue_models  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -19,9 +27,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# Each domain concept's models import their own `Base`; autogenerate needs all of them
-# merged into one `MetaData` to diff against. Only `ingestion` has models so far.
-target_metadata = IngestionBase.metadata
+target_metadata = Base.metadata
 
 # `DATABASE_URL` (env/`.env`, same as the rest of the app) always wins over whatever is
 # in alembic.ini, so migrations and the app connect the same database the same way.
