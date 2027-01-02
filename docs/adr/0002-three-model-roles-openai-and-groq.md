@@ -3,6 +3,10 @@ status: Accepted
 date: 2026-12-29
 ---
 
+> Superseded in part by [ADR 0008](0008-anthropic-replaces-openai-for-the-generator-role.md)
+> for the generator role only — worker (Groq) and judge (still OpenAI, Phase 5) are
+> unaffected.
+
 # Three model roles: generator, worker and judge, on OpenAI and Groq
 
 Not every call to a model needs the same model. The generator (Researcher-facing
