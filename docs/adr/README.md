@@ -23,4 +23,4 @@ carries a `status` and a `date`:
 | [0007](0007-tailwind-and-hand-rolled-ui-components.md) | Tailwind CSS v4 and a hand-rolled `components/ui/` folder, not a component-library dependency | Accepted | 2026-12-30 |
 | [0008](0008-anthropic-replaces-openai-for-the-generator-role.md) | Anthropic replaces OpenAI for the generator role | Accepted | 2027-01-01 |
 | [0009](0009-langgraph-for-the-question-path-and-a-swappable-model-client-port.md) | LangGraph for the question-path graph, and a swappable `ModelClient` port | Accepted | 2027-01-01 |
-| [0010](0010-postgres-backed-queue-and-listen-notify-sse.md) | Postgres-backed queue over Redis/Celery, and LISTEN/NOTIFY for SSE | Proposed | 2027-01-02 |
+| [0010](0010-postgres-backed-queue-and-listen-notify-sse.md) | Postgres-backed queue over Redis/Celery, and LISTEN/NOTIFY for SSE | Accepted | 2027-01-02 |
