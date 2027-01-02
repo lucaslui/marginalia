@@ -2,9 +2,9 @@
 
 Part of [the spec](../../SPEC.md). See [ADR 0001](../../adr/0001-cheap-llm-instead-of-paid-decision-service.md),
 [ADR 0002](../../adr/0002-three-model-roles-openai-and-groq.md),
-[ADR 0008](../../adr/0008-anthropic-replaces-openai-for-the-generator-role.md) (`status: Proposed`)
+[ADR 0008](../../adr/0008-anthropic-replaces-openai-for-the-generator-role.md) (`status: Accepted`)
 and [ADR 0009](../../adr/0009-langgraph-for-the-question-path-and-a-swappable-model-client-port.md)
-(`status: Proposed`).
+(`status: Accepted`).
 
 Three named roles from a model factory, swappable per environment variable: generator
 (Anthropic, cheap tier — `claude-haiku-5-5`, ADR 0008, superseding ADR 0002 for this role
@@ -15,7 +15,7 @@ structured-output calls (Pydantic schema) answering typed yes/no or multiple-cho
 questions for guardrails, routing and the confirmation gate — not a separate service,
 and always at low `effort` since these calls are latency-sensitive.
 
-**Current implementation status (Phase 2, pending ADR 0008/0009 acceptance):** the
+**Current implementation status (Phase 2):** the
 generic swappable factory now exists (`marginalia.core.models`) — one `ModelClient`
 port, an `AnthropicModelClient` adapter (generator role) and a `GroqModelClient` adapter
 (worker role, replacing Phase 1's direct `groq` SDK call in

@@ -61,7 +61,7 @@ flowchart LR
     WK -- NOTIFY per Conversation --> PG
     PG -- LISTEN --> API
     WK --> QD[(Qdrant<br/>hybrid search, one collection per Knowledge Base)]
-    WK --> LLM[OpenAI and Groq<br/>generator, worker, judge, Decision Engine]
+    WK --> LLM[Anthropic, OpenAI and Groq<br/>generator, worker, judge, Decision Engine]
     WK --> LF[Langfuse Cloud<br/>traces]
     API --> QD
 ```
@@ -72,8 +72,9 @@ Postgres (see [docs/spec/decisions/queueing-and-streaming.md](docs/spec/decision
 ## Stack
 
 Backend: Python 3.12, FastAPI, LangGraph, `uv`. Frontend: React, Vite, TypeScript. Data:
-Postgres, Qdrant. LLMs: OpenAI (generator, judge, Decision Engine) and Groq (worker),
-swappable per environment variable. Observability: Langfuse Cloud. All open source
+Postgres, Qdrant. LLMs: Anthropic (generator, Decision Engine), OpenAI (judge) and Groq
+(worker), swappable per environment variable. Observability: Langfuse Cloud. All open
+source
 except pay-as-you-go LLM API usage — no required paid infrastructure.
 
 ## Why this exists
