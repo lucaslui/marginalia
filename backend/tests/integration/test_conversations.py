@@ -24,6 +24,7 @@ from sqlalchemy import select
 from marginalia.api.app import create_app
 from marginalia.core.db import create_engine, create_session_factory
 from marginalia.core.settings import Settings
+from marginalia.queue import events as events_repository
 from marginalia.queue import jobs as jobs_repository
 from marginalia.queue import worker
 from marginalia.queue.models import Job as JobModel
@@ -254,10 +255,11 @@ async def test_job_events_stream_in_order_and_terminate_on_completion() -> None:
         # SSE generator produces its first real chunk, so `read_stream` below can't
         # signal "subscribed" any sooner than that chunk existing in the first place —
         # there's nothing for a readiness wait to usefully wait on. Running both
-        # concurrently with no ordering assumption between them still exercises the
-        # live (`NOTIFY`-driven) delivery path during real async I/O (both tasks make
-        # real Postgres round-trips), and the assertions below hold regardless of
-        # exactly how the two interleave.
+        # concurrently with no ordering assumption between them proves ordering and
+        # clean termination hold regardless of how the two interleave — it does *not*
+        # prove delivery came via `NOTIFY` specifically rather than the poll-timeout
+        # fallback; this harness (the response only resolves once the first chunk
+        # exists) can't distinguish the two from the test side either way.
         async def run_job() -> None:
             executor = ScriptedExecutor(default_script())
             processed = await worker.process_next(
@@ -381,6 +383,72 @@ async def test_reconnecting_at_the_last_event_closes_the_stream_immediately() ->
 
     assert reconnect_response.text == ""
 
+    await engine.dispose()
+
+
+async def test_stream_never_drops_the_terminal_event_to_a_fetch_status_race(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression test for a race the previous fix for the hang above introduced:
+    `events.stream()` does two separate reads when a poll tick finds nothing pending —
+    `fetch_since` (sees nothing), then a status check. If a Job's finalize commit
+    (`queue.worker.process_next` appending its terminal event and marking it
+    `completed`/`failed`, one commit) lands in the gap between those two reads, a naive
+    fix would see the Job as already terminal and close *without* ever re-fetching the
+    event that just became durable — a client silently loses the Job's last event
+    instead of the original (at least detectable) hang.
+
+    Reproduced deterministically by making the status check itself the trigger for that
+    commit, landing it squarely inside the race window instead of hoping timing lines up.
+    """
+    settings = Settings()
+    engine = create_engine(settings.database_url)
+    session_factory = create_session_factory(engine)
+
+    app = create_app(settings)
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        knowledge_base_id = await _create_knowledge_base(client)
+        conversation_id = await _create_conversation(client, knowledge_base_id)
+        send_response = await client.post(
+            f"/conversations/{conversation_id}/messages",
+            json={"message_id": str(uuid4()), "content": "question"},
+        )
+        job_id = UUID(send_response.json()["id"])
+
+    real_get = jobs_repository.get
+    finalized = False
+
+    async def get_and_finalize_once(
+        session: object, job_id_arg: UUID
+    ) -> jobs_repository.Job | None:
+        # Runs the Job's finalize commit *during* `events.stream`'s own status check —
+        # i.e. strictly after its preceding `fetch_since` already (legitimately) saw
+        # nothing, which is exactly the window the fix has to close.
+        nonlocal finalized
+        if not finalized:
+            finalized = True
+            async with session_factory() as finalize_session:
+                await events_repository.append(
+                    finalize_session, job_id=job_id_arg, event_type="done", payload={}
+                )
+                await jobs_repository.mark_completed(finalize_session, job_id_arg)
+                await finalize_session.commit()
+        return await real_get(session, job_id_arg)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(jobs_repository, "get", get_and_finalize_once)
+
+    async def drain() -> list[events_repository.JobEventRecord]:
+        return [
+            event
+            async for event in events_repository.stream(
+                session_factory, settings.database_url, job_id=job_id
+            )
+        ]
+
+    events = await asyncio.wait_for(drain(), timeout=5)
+
+    assert [event.event_type for event in events] == ["done"]
     await engine.dispose()
 
 

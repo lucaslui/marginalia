@@ -109,6 +109,20 @@ async def stream(
                 async with session_factory() as session:
                     job = await jobs_repository.get(session, job_id)
                 if job is not None and job.status in _TERMINAL_JOB_STATUSES:
+                    # The Job's finalize (its last event insert + status update) is one
+                    # commit (`queue.worker.process_next`) — if that commit landed in
+                    # the gap between the `fetch_since` above (which legitimately saw
+                    # nothing yet) and this status read, the status read already
+                    # reflects it, which means a fresh `fetch_since` right now is
+                    # guaranteed to see that event too. A Job's event log is frozen
+                    # forever once it's terminal, so this second read is the final
+                    # word — closing without it risks silently dropping the very event
+                    # that just made the Job terminal.
+                    async with session_factory() as session:
+                        pending = await fetch_since(session, job_id=job_id, after_id=last_id)
+                    for event in pending:
+                        last_id = event.id
+                        yield event
                     return
             # A fresh generator each tick: `notifies()`'s `timeout` is a one-shot
             # deadline, not a per-call one, so it can't be reused across iterations.
