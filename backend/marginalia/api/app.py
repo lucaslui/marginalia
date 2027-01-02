@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from qdrant_client import QdrantClient
 
+from marginalia.api.conversations import create_router as create_conversations_router
 from marginalia.api.knowledge_bases import create_router as create_knowledge_bases_router
 from marginalia.api.papers import create_router as create_papers_router
 from marginalia.core.db import create_engine, create_session_factory
@@ -55,6 +56,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     app.include_router(create_knowledge_bases_router(session_factory))
     app.include_router(create_papers_router(session_factory, qdrant_client))
+    app.include_router(create_conversations_router(session_factory, settings.database_url))
 
     return app
 

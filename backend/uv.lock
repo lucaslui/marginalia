@@ -700,6 +700,21 @@ wheels = [
 ]
 
 [[package]]
+name = "langgraph-checkpoint-postgres"
+version = "3.3.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "langgraph-checkpoint" },
+    { name = "meteorjson" },
+    { name = "psycopg" },
+    { name = "psycopg-pool" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/91/fb/b0689828e1d755722318783620b6d3f84f680950a6253ae5aa04ba3ae201/langgraph_checkpoint_postgres-3.3.1.tar.gz", hash = "sha256:833f71a13be2ac508a9d2ca3155053477eb3914a1b2a72ed452d8a41762dc3c1", size = 154812, upload-time = "2026-12-29T05:17:36.385Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/56/56/8776756da00cca1df128862e8ae08cfc9d2adac10c65f013f45f0da453a7/langgraph_checkpoint_postgres-3.3.1-py3-none-any.whl", hash = "sha256:8ab653428b99e6521b492adcfc428817323531ed432508ad9569b1b469aab88e", size = 57787, upload-time = "2026-12-29T05:17:35.373Z" },
+]
+
+[[package]]
 name = "langgraph-prebuilt"
 version = "1.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -815,6 +830,7 @@ dependencies = [
     { name = "fastembed" },
     { name = "groq" },
     { name = "langgraph" },
+    { name = "langgraph-checkpoint-postgres" },
     { name = "pdfplumber" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic" },
@@ -843,6 +859,7 @@ requires-dist = [
     { name = "fastembed", specifier = ">=0.7" },
     { name = "groq", specifier = ">=1.7" },
     { name = "langgraph", specifier = ">=1.3.6" },
+    { name = "langgraph-checkpoint-postgres", specifier = ">=3.3.1" },
     { name = "pdfplumber", specifier = ">=0.11" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3" },
     { name = "pydantic", specifier = ">=2.12" },
@@ -1184,6 +1201,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/aa/98/2a92cf2a254924c927939d10138ab559add8c65999087061104f68d4d661/psycopg_binary-3.3.11-cp312-cp312-musllinux_1_2_riscv64.whl", hash = "sha256:5edf69fe6deb42e421dd67a4c683d857632cd22d29d92b7c0208c23c54e3cb91", size = 3316846, upload-time = "2026-12-23T12:49:40.907Z" },
     { url = "https://files.pythonhosted.org/packages/d3/39/93b4dc531972105ac41bffb3bc88fcbef39d08dd45eec8cddf269267582b/psycopg_binary-3.3.11-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:411c42bc94fbc1290207afa146d1fac9da8b9464e2f0618b242af5f2b740b93f", size = 3630752, upload-time = "2026-12-23T12:49:42.692Z" },
     { url = "https://files.pythonhosted.org/packages/ad/21/035c56b1932b08272ed563986429d71cc9a0dae80c8fafda5d13eb2e59ef/psycopg_binary-3.3.11-cp312-cp312-win_amd64.whl", hash = "sha256:25a63bef133deb03d1d5d9ead3511727ff9d998dd13f3d84118a79a9b67f2f64", size = 2886047, upload-time = "2026-12-23T12:49:44.109Z" },
+]
+
+[[package]]
+name = "psycopg-pool"
+version = "3.3.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ec/f4/bc762708d6dafd1038b15bd4c933cfa4ed9074af3fae9c79991db4858856/psycopg_pool-3.3.4.tar.gz", hash = "sha256:ef1db57fb80c10f7a9bd378fc076a528daf16c1bc6175ca2dedf938ccf05b01f", size = 33892, upload-time = "2026-12-08T10:27:08.997Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f5/e4/1f7849571176e45c606c1ee06d9a47963a21ec32bf6e1d9e1bbddcb2fc29/psycopg_pool-3.3.4-py3-none-any.whl", hash = "sha256:be97c68ac0bf7c9eb95cd9640a5844e0eff3c5151df8805894d8873f30a8cecd", size = 42507, upload-time = "2026-12-08T10:27:04.944Z" },
 ]
 
 [[package]]

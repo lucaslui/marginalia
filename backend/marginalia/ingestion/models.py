@@ -1,5 +1,6 @@
-"""SQLAlchemy ORM models for ingestion persistence (see `docs/GLOSSARY.md`). `Base` is
-the declarative base Alembic's `env.py` points `target_metadata` at for autogenerate.
+"""SQLAlchemy ORM models for ingestion persistence (see `docs/GLOSSARY.md`). `Base`
+(`marginalia.core.db`) is the one declarative base every domain concept's models share
+— see that module's docstring for why.
 """
 
 from __future__ import annotations
@@ -10,11 +11,9 @@ from enum import StrEnum
 
 from sqlalchemy import DateTime, Enum, ForeignKey, Text, text
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column
 
-
-class Base(DeclarativeBase):
-    pass
+from marginalia.core.db import Base
 
 
 class KnowledgeBase(Base):
