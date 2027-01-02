@@ -1,11 +1,10 @@
 """Paper metadata extraction (user story 4): a Worker-role model call (ADR 0002,
 `docs/spec/decisions/models.md`) over the first page or so of a Paper's extracted text,
-asking for title/authors/year/venue as structured output.
-
-This calls the `groq` SDK directly rather than going through a model factory — the full
-three-role swappable factory `models.md` describes is Phase 2 scope (it's needed once the
-Decision Engine/router/guardrails need all three roles); building it now for this one
-call would be scope creep. See the PR description for this narrowing.
+asking for title/authors/year/venue as structured output, through the swappable model
+factory (`marginalia.core.models`) — Phase 1's version of this module called the `groq`
+SDK directly, since the factory didn't exist yet; Phase 2 introduced it once the
+Decision Engine/router/guardrails needed all three roles and a real swap point (see the
+PR description for that narrowing).
 
 Best-effort by design: no configured key, a failed call, or a response that doesn't
 validate all return an empty `PaperMetadata()` rather than raising — this must never fail
@@ -14,15 +13,10 @@ ingestion (see `ingestion.papers.ingest_pdf`).
 
 from __future__ import annotations
 
-import json
-from typing import TYPE_CHECKING
-
 from pydantic import BaseModel, Field
 
+from marginalia.core.models import ModelClient, worker
 from marginalia.core.settings import get_settings
-
-if TYPE_CHECKING:
-    from groq import Groq
 
 # Title/authors/year/venue are almost always on page 1 — no need to send the whole
 # extracted document to the model.
@@ -46,37 +40,18 @@ class PaperMetadata(BaseModel):
     venue: str | None = None
 
 
-def extract_metadata(text: str, *, client: Groq | None = None) -> PaperMetadata:
+def extract_metadata(text: str, *, client: ModelClient | None = None) -> PaperMetadata:
     settings = get_settings()
     if client is None:
         if not settings.groq_api_key:
             return PaperMetadata()
-        from groq import Groq as _Groq
-
-        client = _Groq(api_key=settings.groq_api_key)
+        client = worker()
 
     excerpt = "\n".join(text.splitlines()[:MAX_LINES])
     if not excerpt.strip():
         return PaperMetadata()
 
     try:
-        response = client.chat.completions.create(
-            model=settings.groq_worker_model,
-            messages=[
-                {"role": "system", "content": _SYSTEM_PROMPT},
-                {"role": "user", "content": excerpt},
-            ],
-            response_format={
-                "type": "json_schema",
-                "json_schema": {
-                    "name": "paper_metadata",
-                    "schema": PaperMetadata.model_json_schema(),
-                },
-            },
-        )
-        content = response.choices[0].message.content
-        if content is None:
-            return PaperMetadata()
-        return PaperMetadata.model_validate(json.loads(content))
+        return client.generate_structured(system=_SYSTEM_PROMPT, user=excerpt, schema=PaperMetadata)
     except Exception:  # noqa: BLE001 - best-effort: any failure degrades to an empty result
         return PaperMetadata()

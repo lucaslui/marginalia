@@ -19,5 +19,7 @@ carries a `status` and a `date`:
 | [0003](0003-pdf-ingestion-and-copyright-check.md) | PDF ingestion with an explicit copyright confirmation, not a silent assumption | Accepted | 2026-12-29 |
 | [0004](0004-human-in-the-loop-without-an-operator-role.md) | Human-in-the-loop without a separate operator role | Accepted | 2026-12-29 |
 | [0005](0005-sqlalchemy-and-alembic-for-persistence-and-migrations.md) | SQLAlchemy 2.0 (async) + Alembic for persistence and migrations | Accepted | 2026-12-29 |
-| [0006](0006-local-fastembed-and-pdfplumber-for-ingestion.md) | Local fastembed (dense + sparse) and pdfplumber for PDF ingestion | Proposed | 2026-12-29 |
-| [0007](0007-tailwind-and-hand-rolled-ui-components.md) | Tailwind CSS v4 and a hand-rolled `components/ui/` folder, not a component-library dependency | Proposed | 2026-12-30 |
+| [0006](0006-local-fastembed-and-pdfplumber-for-ingestion.md) | Local fastembed (dense + sparse) and pdfplumber for PDF ingestion | Accepted | 2026-12-29 |
+| [0007](0007-tailwind-and-hand-rolled-ui-components.md) | Tailwind CSS v4 and a hand-rolled `components/ui/` folder, not a component-library dependency | Accepted | 2026-12-30 |
+| [0008](0008-anthropic-replaces-openai-for-the-generator-role.md) | Anthropic replaces OpenAI for the generator role | Proposed | 2027-01-01 |
+| [0009](0009-langgraph-for-the-question-path-and-a-swappable-model-client-port.md) | LangGraph for the question-path graph, and a swappable `ModelClient` port | Proposed | 2027-01-01 |
